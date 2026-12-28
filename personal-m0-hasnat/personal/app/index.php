@@ -21,6 +21,7 @@ $errDaftar   = $formDaftar['errors'];
 $oldAcara    = $formAcara['old'];
 $errAcara    = $formAcara['errors'];
 $csrf        = csrf_token();
+session_write_close();   // simpan sebelum halaman dikirim, lihat redirect() di lib/helpers.php
 
 $dbError     = null;
 $acaraList   = [];
@@ -154,7 +155,7 @@ function field_error(array $errors, string $key): string
   <section class="hero">
     <h1>Pendaftaran Acara</h1>
     <p>Pilih acara, cek sisa kuota, lalu daftar. Setiap pendaftaran dicatat bersama
-      <code>route_id</code> server yang menerimanya — saat ini <strong><?= e(MEMBER_ROUTE) ?></strong>.</p>
+      <code>route_id</code> server yang menerimanya — saat ini <strong><?= e(SERVER_ROUTE) ?></strong>.</p>
   </section>
 
   <?php foreach ($flash as $f): ?>
@@ -341,7 +342,7 @@ function field_error(array $errors, string $key): string
       <h3 class="sub">Pendaftaran per server</h3>
       <ul class="route-stats">
         <?php foreach ($statRoute as $s): ?>
-          <li class="<?= $s['route_id'] === MEMBER_ROUTE ? 'is-me' : '' ?>" title="<?= e($s['nama']) ?>">
+          <li class="<?= $s['route_id'] === SERVER_ROUTE ? 'is-me' : '' ?>" title="<?= e($s['nama']) ?>">
             <span><?= e($s['route_id']) ?></span><strong><?= (int) $s['jumlah'] ?></strong>
           </li>
         <?php endforeach; ?>
@@ -391,7 +392,7 @@ function field_error(array $errors, string $key): string
 
 <footer class="app-footer">
   <div class="wrap">
-    <p>Aplikasi bersama RSVP · Kelompok Komputasi Awan dan Terdistribusi · Dilayani server <?= e(MEMBER_ROUTE) ?></p>
+    <p>Aplikasi bersama RSVP · Kelompok Komputasi Awan dan Terdistribusi · Dilayani server <?= e(SERVER_ROUTE) ?> (<?= e(SERVER_IP) ?>)</p>
   </div>
 </footer>
 
