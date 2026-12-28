@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/identity.php'; ?>
+<?php require_once __DIR__ . '/identity.php'; require_once __DIR__ . '/app/lib/server.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,11 +7,11 @@
     <title><?= htmlspecialchars(MEMBER_NAMA) ?> (<?= htmlspecialchars(MEMBER_NIM) ?>) — Mobile &amp; Game Dev</title>
     <meta name="description" content="Laman personal <?= htmlspecialchars(MEMBER_NAMA) ?>, mahasiswa S1 Informatika Telkom University: mobile &amp; game dev, aktif di kepanitiaan acara kampus.">
     <meta name="theme-color" content="#FFF4DE">
-    <link rel="icon" href="assets/img/avatar.svg" type="image/svg+xml">
+    <link rel="icon" href="<?= ASET_URL ?>/img/avatar.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="<?= ASET_URL ?>/css/style.css">
     <script>
         // Pasang tema tersimpan sebelum halaman digambar agar tidak berkedip.
         (function () {
@@ -92,7 +92,7 @@
 
             <div class="hero-art reveal">
                 <figure class="avatar-frame">
-                    <img src="assets/img/avatar.svg" width="240" height="240" alt="Avatar ilustrasi <?= htmlspecialchars(MEMBER_NAMA) ?> memakai hoodie dengan stiker gamepad">
+                    <img src="<?= ASET_URL ?>/img/avatar.svg" width="240" height="240" alt="Avatar ilustrasi <?= htmlspecialchars(MEMBER_NAMA) ?> memakai hoodie dengan stiker gamepad">
                 </figure>
                 <span class="float-sticker fs-1" aria-hidden="true">Flutter</span><!-- GANTI -->
                 <span class="float-sticker fs-2" aria-hidden="true">Godot</span><!-- GANTI -->
@@ -265,7 +265,7 @@
 
             <div class="porto-grid">
                 <article class="porto-card" data-cat="web">
-                    <div class="porto-media"><img src="assets/img/portfolio-1.svg" width="400" height="260" alt="Ilustrasi jendela browser berisi kalender acara dan daftar peserta yang sudah RSVP" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-1.svg" width="400" height="260" alt="Ilustrasi jendela browser berisi kalender acara dan daftar peserta yang sudah RSVP" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-sky">Web</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Aplikasi RSVP Kelompok (Komputasi Awan)</button></h3>
@@ -280,7 +280,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="mobile">
-                    <div class="porto-media"><img src="assets/img/portfolio-2.svg" width="400" height="260" alt="Ilustrasi ponsel menampilkan daftar menu kantin dengan tombol pre-order" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-2.svg" width="400" height="260" alt="Ilustrasi ponsel menampilkan daftar menu kantin dengan tombol pre-order" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-coral">Mobile</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">KantinKu — Pre-order Kantin</button></h3><!-- GANTI -->
@@ -296,7 +296,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="game">
-                    <div class="porto-media"><img src="assets/img/portfolio-3.svg" width="400" height="260" alt="Ilustrasi game platformer piksel dengan karakter kotak, koin, dan bendera finis" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-3.svg" width="400" height="260" alt="Ilustrasi game platformer piksel dengan karakter kotak, koin, dan bendera finis" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-yellow">Game</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Pixel Dash — Platformer 2D</button></h3><!-- GANTI -->
@@ -312,7 +312,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="game mobile">
-                    <div class="porto-media"><img src="assets/img/portfolio-4.svg" width="400" height="260" alt="Ilustrasi kotak-kotak huruf permainan tebak kata dengan bintang dan pengatur waktu" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-4.svg" width="400" height="260" alt="Ilustrasi kotak-kotak huruf permainan tebak kata dengan bintang dan pengatur waktu" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-lilac">Game &middot; Mobile</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Tebak Kata Nusantara</button></h3><!-- GANTI -->
@@ -328,7 +328,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="web acara">
-                    <div class="porto-media"><img src="assets/img/portfolio-5.svg" width="400" height="260" alt="Ilustrasi poster acara dengan megafon dan tiket masuk" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-5.svg" width="400" height="260" alt="Ilustrasi poster acara dengan megafon dan tiket masuk" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-mint">Acara &middot; Web</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Microsite Pekan Informatika</button></h3><!-- GANTI -->
@@ -449,7 +449,7 @@
 <dialog class="modal" id="portoModal" aria-labelledby="modalTitle">
     <div class="modal-box">
         <button class="modal-close" type="button" aria-label="Tutup detail proyek">&times;</button>
-        <img class="modal-img" id="modalImg" src="assets/img/portfolio-1.svg" width="400" height="260" alt="">
+        <img class="modal-img" id="modalImg" src="<?= ASET_URL ?>/img/portfolio-1.svg" width="400" height="260" alt="">
         <div class="modal-content">
             <span class="modal-cat" id="modalCat"></span>
             <h3 id="modalTitle">Detail proyek</h3>
@@ -458,6 +458,6 @@
     </div>
 </dialog>
 
-<script src="assets/js/main.js" defer></script>
+<script src="<?= ASET_URL ?>/js/main.js" defer></script>
 </body>
 </html>

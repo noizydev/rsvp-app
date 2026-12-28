@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/identity.php'; ?>
+<?php require_once __DIR__ . '/identity.php'; require_once __DIR__ . '/app/lib/server.php'; ?>
 <!DOCTYPE html>
 <html lang="id" data-theme="light">
 <head>
@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Hasnat Ferdiananda — Applied AI Engineer. Mahasiswa Informatika Telkom University.">
   <title><?= htmlspecialchars(MEMBER_NAMA, ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars(MEMBER_NIM, ENT_QUOTES, 'UTF-8') ?>)</title>
-  <link rel="icon" href="assets/img/hasnat.jpg" type="image/jpeg">
+  <link rel="icon" href="<?= ASET_URL ?>/img/hasnat.jpg" type="image/jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Geist: explicit user choice for Swiss neo-grotesque matching Michal Rome reference -->
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="<?= ASET_URL ?>/css/style.css">
   <script>
     (function () {
       document.documentElement.classList.add('js');
@@ -21,7 +21,7 @@
       } catch (e) { /* localStorage tidak tersedia */ }
     })();
   </script>
-  <script src="assets/js/main.js" defer></script>
+  <script src="<?= ASET_URL ?>/js/main.js" defer></script>
 </head>
 <body>
 <?php include __DIR__ . '/app/partials/served_by.php'; ?>
@@ -30,7 +30,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#profil">
-        <img class="brand-avatar" src="assets/img/hasnat.jpg" width="28" height="28" alt="">
+        <img class="brand-avatar" src="<?= ASET_URL ?>/img/hasnat.jpg" width="28" height="28" alt="">
         <span class="brand-name"><?= htmlspecialchars(MEMBER_NAMA, ENT_QUOTES, 'UTF-8') ?></span>
       </a>
 
@@ -66,7 +66,7 @@
           <span class="hero-strong">I ship AI</span>
           <span class="hero-media">
             <span class="hero-media-frame">
-              <img src="assets/img/hasnat.jpg" width="720" height="480" alt="Portrait of Hasnat Ferdiananda">
+              <img src="<?= ASET_URL ?>/img/hasnat.jpg" width="720" height="480" alt="Portrait of Hasnat Ferdiananda">
             </span>
           </span>
           <span class="hero-strong">that works.</span>
@@ -115,7 +115,7 @@
         <p class="section-index" aria-hidden="true">01</p>
         <div class="about-layout">
           <figure class="about-photo reveal">
-            <img src="assets/img/hasnat.jpg" width="640" height="800" alt="Hasnat Ferdiananda">
+            <img src="<?= ASET_URL ?>/img/hasnat.jpg" width="640" height="800" alt="Hasnat Ferdiananda">
           </figure>
           <div class="about-copy">
             <p class="label">About me</p>

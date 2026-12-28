@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/identity.php'; ?>
+<?php require_once __DIR__ . '/identity.php'; require_once __DIR__ . '/app/lib/server.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,11 +7,11 @@
     <title><?= htmlspecialchars(MEMBER_NAMA) ?> (<?= htmlspecialchars(MEMBER_NIM) ?>) — Founder &amp; AI Builder</title>
     <meta name="description" content="Laman personal <?= htmlspecialchars(MEMBER_NAMA) ?>, mahasiswa Informatika Telkom University, founder Gobot.ID dan Wibusoft, fokus pada aplikasi AI multi-model.">
     <meta name="theme-color" content="#F3F1EA">
-    <link rel="icon" href="assets/img/avatar.svg" type="image/svg+xml">
+    <link rel="icon" href="<?= ASET_URL ?>/img/avatar.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="<?= ASET_URL ?>/css/style.css">
     <script>
         // Pasang tema tersimpan sebelum halaman digambar agar tidak berkedip.
         (function () {
@@ -90,7 +90,7 @@
             </div>
 
             <figure class="tile tile-avatar reveal">
-                <img src="assets/img/avatar.svg" width="240" height="240" alt="Avatar ilustrasi <?= htmlspecialchars(MEMBER_NAMA) ?> berkacamata dengan lencana AI">
+                <img src="<?= ASET_URL ?>/img/avatar.svg" width="240" height="240" alt="Avatar ilustrasi <?= htmlspecialchars(MEMBER_NAMA) ?> berkacamata dengan lencana AI">
             </figure>
 
             <div class="tile tile-s1 reveal">
@@ -254,7 +254,7 @@
 
             <div class="porto-grid">
                 <article class="porto-card" data-cat="ai bisnis">
-                    <div class="porto-media"><img src="assets/img/portfolio-1.svg" width="400" height="260" alt="Ilustrasi dasbor layanan pelanggan AI dengan percakapan bot dan agen" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-1.svg" width="400" height="260" alt="Ilustrasi dasbor layanan pelanggan AI dengan percakapan bot dan agen" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-lime">AI &middot; SaaS</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Gobot.ID — AI Customer Service</button></h3>
@@ -270,7 +270,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="chatbot bisnis">
-                    <div class="porto-media"><img src="assets/img/portfolio-2.svg" width="400" height="260" alt="Ilustrasi ponsel berisi obrolan chatbot hiburan dengan stiker game dan anime" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-2.svg" width="400" height="260" alt="Ilustrasi ponsel berisi obrolan chatbot hiburan dengan stiker game dan anime" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-violet">Chatbot</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Wibusoft — Chatbot Hiburan WhatsApp</button></h3>
@@ -286,7 +286,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="web">
-                    <div class="porto-media"><img src="assets/img/portfolio-3.svg" width="400" height="260" alt="Ilustrasi tiket acara dan bar sisa kuota aplikasi RSVP di lima server" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-3.svg" width="400" height="260" alt="Ilustrasi tiket acara dan bar sisa kuota aplikasi RSVP di lima server" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-aqua">Web</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Aplikasi RSVP Kelompok (Komputasi Awan)</button></h3>
@@ -301,7 +301,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="bisnis">
-                    <div class="porto-media"><img src="assets/img/portfolio-4.svg" width="400" height="260" alt="Ilustrasi papan strategi bisnis dengan grafik pertumbuhan dan catatan rencana" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-4.svg" width="400" height="260" alt="Ilustrasi papan strategi bisnis dengan grafik pertumbuhan dan catatan rencana" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-orange">Bisnis</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Strategic Commercial Growth — AIESEC in Bandung</button></h3>
@@ -412,7 +412,7 @@
 <dialog class="modal" id="portoModal" aria-labelledby="modalTitle">
     <div class="modal-box">
         <button class="modal-close" type="button" aria-label="Tutup detail proyek">&times;</button>
-        <img class="modal-img" id="modalImg" src="assets/img/portfolio-1.svg" width="400" height="260" alt="">
+        <img class="modal-img" id="modalImg" src="<?= ASET_URL ?>/img/portfolio-1.svg" width="400" height="260" alt="">
         <div class="modal-content">
             <span class="modal-cat" id="modalCat"></span>
             <h3 id="modalTitle">Detail proyek</h3>
@@ -421,6 +421,6 @@
     </div>
 </dialog>
 
-<script src="assets/js/main.js" defer></script>
+<script src="<?= ASET_URL ?>/js/main.js" defer></script>
 </body>
 </html>

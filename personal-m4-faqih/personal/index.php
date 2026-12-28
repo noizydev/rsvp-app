@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/identity.php'; ?>
+<?php require_once __DIR__ . '/identity.php'; require_once __DIR__ . '/app/lib/server.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="icon" href="assets/img/avatar.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="<?= ASET_URL ?>/css/style.css">
+  <link rel="icon" href="<?= ASET_URL ?>/img/avatar.svg" type="image/svg+xml">
 </head>
 <body>
 <?php include __DIR__ . '/app/partials/served_by.php'; ?>
@@ -29,7 +29,7 @@
   <header class="sidebar">
     <div class="side-top">
       <a class="side-brand" href="#profil">
-        <img class="side-avatar" src="assets/img/avatar.jpg" alt="Foto <?= htmlspecialchars(MEMBER_NAMA) ?>" width="120" height="120">
+        <img class="side-avatar" src="<?= ASET_URL ?>/img/avatar.jpg" alt="Foto <?= htmlspecialchars(MEMBER_NAMA) ?>" width="120" height="120">
         <span class="side-id">
           <span class="side-name"><?= htmlspecialchars(MEMBER_NAMA) ?></span>
           <span class="side-nim">NIM <?= htmlspecialchars(MEMBER_NIM) ?></span>
@@ -182,7 +182,7 @@
         <ul class="porto-grid">
           <li class="porto-item reveal" data-category="cloud">
             <button type="button" class="porto-card" aria-haspopup="dialog">
-              <img src="assets/img/portfolio-1.svg" alt="Ilustrasi aplikasi RSVP di atas awan" width="400" height="260" loading="lazy">
+              <img src="<?= ASET_URL ?>/img/portfolio-1.svg" alt="Ilustrasi aplikasi RSVP di atas awan" width="400" height="260" loading="lazy">
               <span class="porto-cat">Cloud</span>
               <span class="porto-title">Aplikasi RSVP Kelompok (Komputasi Awan)</span>
               <span class="porto-desc">Aplikasi pendaftaran acara berbasis PHP &amp; MySQL yang dijalankan bersama di beberapa server lokal.</span>
@@ -194,7 +194,7 @@
           </li>
           <li class="porto-item reveal" data-category="jaringan">
             <button type="button" class="porto-card" aria-haspopup="dialog">
-              <img src="assets/img/portfolio-2.svg" alt="Ilustrasi topologi jaringan router, switch, dan komputer" width="400" height="260" loading="lazy">
+              <img src="<?= ASET_URL ?>/img/portfolio-2.svg" alt="Ilustrasi topologi jaringan router, switch, dan komputer" width="400" height="260" loading="lazy">
               <span class="porto-cat">Jaringan</span>
               <span class="porto-title">Desain Topologi Lab Komputer</span>
               <span class="porto-desc">Simulasi jaringan bersegmen VLAN dengan routing antar-VLAN di Cisco Packet Tracer.</span>
@@ -205,7 +205,7 @@
           </li>
           <li class="porto-item reveal" data-category="ai">
             <button type="button" class="porto-card" aria-haspopup="dialog">
-              <img src="assets/img/3.svg" alt="Ilustrasi chatbot AI untuk petshop" width="400" height="260" loading="lazy">
+              <img src="<?= ASET_URL ?>/img/3.svg" alt="Ilustrasi chatbot AI untuk petshop" width="400" height="260" loading="lazy">
               <span class="porto-cat">AI</span>
               <span class="porto-title">Dasar Chatbot Petshop</span>
               <span class="porto-desc">Chatbot sederhana berbasis Python untuk melayani pertanyaan pelanggan toko hewan peliharaan.</span>
@@ -216,7 +216,7 @@
           </li>
           <li class="porto-item reveal" data-category="web">
             <button type="button" class="porto-card" aria-haspopup="dialog">
-              <img src="assets/img/4.svg" alt="Ilustrasi sistem pengelolaan turnamen" width="400" height="260" loading="lazy">
+              <img src="<?= ASET_URL ?>/img/4.svg" alt="Ilustrasi sistem pengelolaan turnamen" width="400" height="260" loading="lazy">
               <span class="porto-cat">Web</span>
               <span class="porto-title">Sistem Pengelolaan Tournament</span>
               <span class="porto-desc">Aplikasi berbasis web untuk mengelola bracket, jadwal pertandingan, dan hasil turnamen.</span>
@@ -288,7 +288,7 @@
 <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
   <div class="lb-inner">
     <button type="button" class="lb-close" aria-label="Tutup detail proyek">&times;</button>
-    <img class="lb-img" src="assets/img/portfolio-1.svg" alt="">
+    <img class="lb-img" src="<?= ASET_URL ?>/img/portfolio-1.svg" alt="">
     <div class="lb-text">
       <span class="porto-cat lb-cat"></span>
       <h3 id="lb-title" class="lb-title"></h3>
@@ -297,6 +297,6 @@
   </div>
 </dialog>
 
-<script src="assets/js/main.js" defer></script>
+<script src="<?= ASET_URL ?>/js/main.js" defer></script>
 </body>
 </html>

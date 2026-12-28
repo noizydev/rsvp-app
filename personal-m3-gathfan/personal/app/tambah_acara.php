@@ -33,7 +33,7 @@ try {
          VALUES (:route_id, :judul, :deskripsi, :lokasi, :waktu_mulai, :kuota)'
     );
     $stmt->execute([
-        ':route_id'    => MEMBER_ROUTE,
+        ':route_id'    => SERVER_ROUTE,
         ':judul'       => $data['judul'],
         ':deskripsi'   => $data['deskripsi'],
         ':lokasi'      => $data['lokasi'],
@@ -41,7 +41,7 @@ try {
         ':kuota'       => $data['kuota'],
     ]);
     $id = (int) db()->lastInsertId();
-    flash_set('success', 'Acara "' . $data['judul'] . '" berhasil dibuat oleh server ' . MEMBER_ROUTE . '.');
+    flash_set('success', 'Acara "' . $data['judul'] . '" berhasil dibuat oleh server ' . SERVER_ROUTE . '.');
     redirect('index.php?acara=' . $id . '#daftar');
 } catch (Throwable $ex) {
     error_log('[rsvp] tambah_acara: ' . $ex->getMessage());

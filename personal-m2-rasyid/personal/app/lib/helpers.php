@@ -7,19 +7,13 @@ function e($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function start_session(): void
-{
-    if (session_status() === PHP_SESSION_NONE) {
-        session_name('rsvp_sess');
-        session_start([
-            'cookie_httponly' => true,
-            'cookie_samesite' => 'Lax',
-        ]);
-    }
-}
-
 function redirect(string $url): void
 {
+    // Simpan session SEBELUM browser diarahkan: halaman tujuan bisa dilayani server lain
+    // yang langsung membaca session ini dari database.
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     header('Location: ' . $url, true, 303);
     exit;
 }

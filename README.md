@@ -23,6 +23,7 @@ personal-mX-nama/personal/   ← personal page tiap anggota, siap disalin ke htd
     ├── config/              ← .htaccess + db.example.php (db.php tidak di-commit)
     └── app/                 ← salinan rsvp-app/
 PANDUAN.md                   ← langkah lengkap instalasi, uji, dan pengumpulan
+BRIEFING-GCP.md              ← rencana setup GCP, load balancer, database, dan SSL
 ```
 
 Detail fitur, skema database, dan keamanan aplikasi ada di [`rsvp-app/README.md`](rsvp-app/README.md).

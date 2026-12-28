@@ -33,7 +33,7 @@ try {
   .rsvp-ringkasan .rsvp-bar span{display:block;height:100%;background:currentColor;border-radius:inherit}
   .rsvp-ringkasan .rsvp-link{align-self:flex-start;margin-top:.25rem;font-weight:600}
 </style>
-<div class="rsvp-ringkasan" data-served-route="<?= e(MEMBER_ROUTE) ?>">
+<div class="rsvp-ringkasan" data-served-route="<?= e(SERVER_ROUTE) ?>">
 <?php if ($rsvpItems === null): ?>
   <p class="rsvp-error">Ringkasan acara belum dapat dimuat (database belum terhubung). Periksa config/db.php.</p>
 <?php elseif (!$rsvpItems): ?>
