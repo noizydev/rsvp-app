@@ -1,420 +1,429 @@
-<?php require_once __DIR__ . '/identity.php'; require_once __DIR__ . '/app/lib/server.php'; ?>
+<?php
+require_once __DIR__ . '/identity.php';
+require_once __DIR__ . '/app/lib/server.php';
+
+$esc = static fn ($teks): string => htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+
+/* ---------------------------------------------------------------------------
+   Data perjalanan (sumber: CV). Dipakai dua kali: grafik garis waktu dan rincian.
+   'selesai' => null berarti masih berjalan sampai bulan ini.
+   --------------------------------------------------------------------------- */
+$perjalanan = [
+    'wibusoft' => [
+        'kelompok' => 'Pengalaman',
+        'nama'     => 'Wibusoft.com',
+        'peran'    => 'Founder',
+        'tempat'   => '',
+        'mulai'    => '2021-08',
+        'selesai'  => null,
+        'isi'      => 'Layanan chatbot WhatsApp untuk pemilik komunitas, aktif 24 jam. Penggunanya komunitas gamer, penggemar teknologi, penggemar anime, dan komunitas informal lain.',
+        'angka'    => [
+            ['130 ribu+', 'pengguna terdaftar'],
+            ['500+', 'grup aktif'],
+            ['34 ribu+', 'klik dari Google Search dalam 12 bulan'],
+            ['40%', 'kenaikan pendapatan dalam 2 tahun terakhir'],
+        ],
+    ],
+    'gobot' => [
+        'kelompok' => 'Pengalaman',
+        'nama'     => 'PT Gobot Teknologi Indonesia',
+        'peran'    => 'Founder',
+        'tempat'   => '',
+        'mulai'    => '2022-07',
+        'selesai'  => null,
+        'isi'      => 'Gobot.ID adalah platform layanan pelanggan berbasis AI untuk bisnis. Saya merintisnya sebagai produk SaaS B2B dan memimpin karyawan serta freelancer yang mengembangkannya.',
+    ],
+    'asisten' => [
+        'kelompok' => 'Pengalaman',
+        'nama'     => 'Laboratorium Informatika, Telkom University',
+        'peran'    => 'Asisten Praktikum Sistem Operasi',
+        'tempat'   => 'Bandung',
+        'mulai'    => '2026-09',
+        'selesai'  => null,
+        'isi'      => 'Mendampingi mahasiswa selama sesi praktikum mata kuliah Sistem Operasi.',
+    ],
+    'telkom' => [
+        'kelompok' => 'Pendidikan',
+        'nama'     => 'Telkom University',
+        'peran'    => 'S1 Informatika',
+        'tempat'   => 'Bandung',
+        'mulai'    => '2024-08',
+        'selesai'  => null,
+        'isi'      => 'Fokus pada DevOps dan Cloud.',
+    ],
+    'aiesec' => [
+        'kelompok' => 'Organisasi',
+        'nama'     => 'AIESEC in Bandung',
+        'peran'    => 'Team Member Business Development, Strategic Commercial Growth I',
+        'tempat'   => 'Bandung',
+        'mulai'    => '2025-01',
+        'selesai'  => '2026-02',
+        'isi'      => '',
+    ],
+    'gdg' => [
+        'kelompok' => 'Organisasi',
+        'nama'     => 'Google Developer Group on Campus',
+        'peran'    => 'Anggota divisi Machine Learning',
+        'tempat'   => 'Bandung',
+        'mulai'    => '2024-12',
+        'selesai'  => '2025-12',
+        'isi'      => '',
+    ],
+];
+
+/* Hitung posisi batang garis waktu: Januari 2021 di kiri, bulan ini di kanan. */
+$keBulan = static function (string $ym): int {
+    [$tahun, $bulan] = array_map('intval', explode('-', $ym));
+    return ($tahun - 2021) * 12 + $bulan - 1;
+};
+$bulanIni   = (new DateTime('now', new DateTimeZone('Asia/Jakarta')))->format('Y-m');
+$totalBulan = $keBulan($bulanIni) + 1;
+$persen     = static fn (int $bulan): string => number_format($bulan / $totalBulan * 100, 3, '.', '') . '%';
+
+$namaBulan  = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+$fmtBulan   = static function (?string $ym) use ($namaBulan): string {
+    if ($ym === null) {
+        return 'sekarang';
+    }
+    [$tahun, $bulan] = array_map('intval', explode('-', $ym));
+    return $namaBulan[$bulan] . ' ' . $tahun;
+};
+$periode    = static fn (array $p): string => $fmtBulan($p['mulai']) . ' – ' . $fmtBulan($p['selesai']);
+
+$tahunSumbu = [];
+for ($thn = 2021; ($thn - 2021) * 12 < $totalBulan * 0.95; $thn++) {
+    $tahunSumbu[$thn] = $persen(($thn - 2021) * 12);
+}
+
+$urutMulai = $perjalanan;
+uasort($urutMulai, static fn (array $x, array $y): int => strcmp($x['mulai'], $y['mulai']));
+
+$perKelompok = [];
+foreach ($perjalanan as $kunci => $p) {
+    $perKelompok[$p['kelompok']][$kunci] = $p;
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars(MEMBER_NAMA) ?> (<?= htmlspecialchars(MEMBER_NIM) ?>) — Founder &amp; AI Builder</title>
-    <meta name="description" content="Laman personal <?= htmlspecialchars(MEMBER_NAMA) ?>, mahasiswa Informatika Telkom University, founder Gobot.ID dan Wibusoft, fokus pada aplikasi AI multi-model.">
-    <meta name="theme-color" content="#F3F1EA">
-    <link rel="icon" href="<?= ASET_URL ?>/img/avatar.svg" type="image/svg+xml">
+    <title><?= $esc(MEMBER_NAMA) ?> (<?= $esc(MEMBER_NIM) ?>), DevOps dan Cloud</title>
+    <meta name="description" content="Laman personal <?= $esc(MEMBER_NAMA) ?>, mahasiswa Informatika Telkom University dengan fokus DevOps dan Cloud, pendiri Wibusoft dan Gobot.ID.">
+    <meta name="theme-color" content="#FFFFFF">
+    <link rel="icon" href="<?= ASET_URL ?>/img/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="<?= ASET_URL ?>/css/style.css">
     <script>
-        // Pasang tema tersimpan sebelum halaman digambar agar tidak berkedip.
+        // Pasang tema sebelum halaman digambar agar tidak berkedip.
         (function () {
-            var d = document.documentElement;
+            var d = document.documentElement, t = null;
             d.classList.add('js');
-            try {
-                var t = localStorage.getItem('df-theme');
-                if (t === 'dark' || t === 'light') { d.setAttribute('data-theme', t); }
-            } catch (e) { /* localStorage tidak tersedia */ }
+            try { t = localStorage.getItem('df-theme'); } catch (e) { /* localStorage tidak tersedia */ }
+            if (t !== 'dark' && t !== 'light') {
+                t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            d.setAttribute('data-theme', t);
         })();
     </script>
 </head>
 <body>
-<?php include __DIR__ . '/app/partials/served_by.php'; ?>
 <a class="skip-link" href="#main">Lewati ke konten utama</a>
+<?php include __DIR__ . '/app/partials/served_by.php'; ?>
 
 <header class="site-header">
-    <div class="container nav-wrap">
-        <a class="brand" href="#profil" aria-label="Kembali ke atas: profil <?= htmlspecialchars(MEMBER_NAMA) ?>">
-            <span class="brand-mark" aria-hidden="true">DF</span>
-            <span class="brand-text">daffandri<span class="brand-dot">/</span>build</span>
-        </a>
-
-        <div class="nav-actions">
-            <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Ganti ke mode gelap" title="Ganti ke mode gelap">
-                <svg class="icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-                <svg class="icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg>
-            </button>
-            <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Buka menu">
-                <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
-            </button>
-        </div>
+    <div class="container header-inner">
+        <a class="brand" href="#profil">Daffandri Faiz</a>
 
         <nav class="site-nav" id="navMenu" aria-label="Navigasi utama">
             <ul>
-                <li><a href="#profil">Profil</a></li>
                 <li><a href="#perjalanan">Perjalanan</a></li>
                 <li><a href="#keahlian">Keahlian</a></li>
-                <li><a href="#portofolio">Portofolio</a></li>
+                <li><a href="#portofolio">Proyek</a></li>
                 <li><a href="#rsvp">Acara</a></li>
                 <li><a href="#kontak">Kontak</a></li>
                 <li><a class="nav-app" href="app/">Aplikasi RSVP</a></li>
             </ul>
         </nav>
+
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggle" type="button" aria-label="Ganti ke mode gelap" title="Ganti ke mode gelap">
+                <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></g></svg>
+            </button>
+            <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Buka menu">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path class="line-1" d="M4 8h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="line-2" d="M4 16h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+        </div>
     </div>
 </header>
 
 <main id="main">
 
-    <!-- ===================== PROFIL (bento) ===================== -->
+    <!-- ===================== PROFIL ===================== -->
     <section class="hero" id="profil" aria-labelledby="hero-title">
-        <div class="container bento">
-            <div class="tile tile-intro reveal">
-                <p class="hero-hello">&gt; halo, saya</p>
-                <h1 id="hero-title"><span class="name-hl"><?= htmlspecialchars(MEMBER_NAMA) ?></span></h1>
-                <p class="hero-nim">
-                    <span class="nim-label">NIM</span>
-                    <span class="nim-value"><?= htmlspecialchars(MEMBER_NIM) ?></span>
+        <div class="container hero-grid">
+            <div class="hero-text">
+                <h1 id="hero-title"><?= $esc(MEMBER_NAMA) ?></h1>
+                <p class="hero-lead">Mahasiswa Informatika Telkom University dengan fokus DevOps dan Cloud.</p>
+                <p class="hero-body">
+                    Saya mendirikan dua produk chatbot, salah satunya layanan 24 jam dengan lebih dari
+                    130 ribu pengguna terdaftar. Saya juga asisten praktikum Sistem Operasi. Minat saya
+                    ada di infrastruktur cloud, otomasi deployment, dan keandalan layanan.
                 </p>
-                <p class="hero-lead">
-                    Pemikir strategis dan pemecah masalah yang terbiasa memimpin tim lintas budaya
-                    untuk mencapai tujuan bersama. Kini fokus pada <mark>aplikasi AI multi-model</mark>,
-                    membawa kemampuan perencanaan, inisiatif strategis, dan
-                    <mark class="mark-violet">pengembangan konsep baru</mark> ke bidang teknologi ini.
-                </p>
-                <ul class="tag-list" aria-label="Peran dan fokus">
-                    <li class="sticker sticker-lime">Founder Gobot.ID</li>
-                    <li class="sticker sticker-orange">Founder Wibusoft</li>
-                    <li class="sticker sticker-violet">AI Multi-model</li>
-                    <li class="sticker sticker-aqua">Business Development</li>
-                </ul>
-                <div class="hero-cta">
-                    <a class="btn btn-primary" href="#portofolio">Lihat Portofolio</a>
-                    <a class="btn btn-ghost" href="#kontak">Ajak Kolaborasi</a>
+                <div class="btn-row">
+                    <a class="btn btn-primary" href="#portofolio">Lihat proyek</a>
+                    <a class="btn btn-secondary" href="#kontak">Hubungi saya</a>
                 </div>
+                <dl class="hero-facts">
+                    <div><dt>NIM</dt><dd><?= $esc(MEMBER_NIM) ?></dd></div>
+                    <div><dt>Program studi</dt><dd>S1 Informatika</dd></div>
+                    <div><dt>Lokasi</dt><dd>Bandung</dd></div>
+                </dl>
             </div>
-
-            <figure class="tile tile-avatar reveal">
-                <img src="<?= ASET_URL ?>/img/avatar.svg" width="240" height="240" alt="Avatar ilustrasi <?= htmlspecialchars(MEMBER_NAMA) ?> berkacamata dengan lencana AI">
-            </figure>
-
-            <div class="tile tile-s1 reveal">
-                <span class="stat-num"><span data-count="100">100</span>K+</span>
-                <span class="stat-label">pengguna terdaftar chatbot Wibusoft</span>
-            </div>
-
-            <div class="tile tile-focus reveal">
-                <span class="focus-label">Sedang dikerjakan</span>
-                <p class="focus-text">Sistem layanan pelanggan berbasis AI untuk bisnis B2B di Gobot.ID<span class="cursor" aria-hidden="true"></span></p>
-            </div>
-
-            <div class="tile tile-s2 reveal">
-                <span class="stat-num">+<span data-count="40">40</span>%</span>
-                <span class="stat-label">pendapatan Wibusoft setelah strategi penjualan dirombak</span>
-            </div>
-
-            <div class="tile tile-s3 reveal">
-                <span class="stat-num"><span data-count="2">2</span></span>
-                <span class="stat-label">usaha teknologi dirintis sejak 2021</span>
-            </div>
+            <img class="hero-photo" src="<?= ASET_URL ?>/img/daffandri.jpg" width="900" height="1200" alt="Foto <?= $esc(MEMBER_NAMA) ?>, berkacamata, mengenakan jas hitam dan kemeja putih">
         </div>
     </section>
 
-    <div class="ticker" aria-hidden="true">
-        <div class="ticker-track">
-            <span>AI CUSTOMER SERVICE</span><span>&#9632;</span><span>WHATSAPP CHATBOT</span><span>&#9632;</span><span>BUSINESS DEVELOPMENT</span><span>&#9632;</span><span>MACHINE LEARNING</span><span>&#9632;</span><span>CLOUD &amp; DISTRIBUTED</span><span>&#9632;</span>
-            <span>AI CUSTOMER SERVICE</span><span>&#9632;</span><span>WHATSAPP CHATBOT</span><span>&#9632;</span><span>BUSINESS DEVELOPMENT</span><span>&#9632;</span><span>MACHINE LEARNING</span><span>&#9632;</span><span>CLOUD &amp; DISTRIBUTED</span><span>&#9632;</span>
-        </div>
-    </div>
-
-    <!-- ===================== PENDIDIKAN, ORGANISASI & PENGALAMAN ===================== -->
+    <!-- ===================== PERJALANAN ===================== -->
     <section class="section" id="perjalanan" aria-labelledby="perjalanan-title">
         <div class="container">
-            <header class="section-head reveal">
-                <span class="kicker">01 / Perjalanan</span>
-                <h2 id="perjalanan-title">Pendidikan &amp; Pengalaman</h2>
-            </header>
+            <div class="section-head">
+                <h2 id="perjalanan-title">Perjalanan</h2>
+                <p>Dua usaha saya sudah berjalan sebelum kuliah dimulai, lalu berlanjut bersama studi, organisasi, dan praktikum.</p>
+            </div>
 
-            <div class="two-col">
-                <div class="col reveal">
-                    <h3 class="col-title"><span class="col-icon" aria-hidden="true">&#127891;</span> Pendidikan &amp; Organisasi</h3>
-                    <ol class="timeline">
-                        <li class="t-item">
-                            <span class="t-date sticker-lime">Agu 2024 – sekarang</span>
-                            <h4>Telkom University, Bandung</h4>
-                            <p class="t-sub">S1 Informatika</p>
-                            <p>Mahasiswa semester 5. Saat ini mendalami komputasi awan dan sistem terdistribusi lewat proyek aplikasi RSVP kelompok.</p>
-                        </li>
-                        <li class="t-item">
-                            <span class="t-date sticker-violet">Des 2024 – Des 2025</span>
-                            <h4>Google Developer Group on Campus</h4>
-                            <p class="t-sub">Member of Machine Learning (ML) · Bandung</p>
-                            <p>Bergabung di divisi Machine Learning komunitas developer kampus untuk memperdalam dasar-dasar ML.</p>
-                        </li>
-                        <li class="t-item">
-                            <span class="t-date sticker-aqua">Jan 2025 – Feb 2026</span>
-                            <h4>AIESEC in Bandung</h4>
-                            <p class="t-sub">Team Member, Business Development · Strategic Commercial Growth I</p>
-                            <p>Bagian dari tim pengembangan bisnis yang mendorong pertumbuhan komersial organisasi secara strategis.</p>
-                        </li>
-                    </ol>
+            <figure class="gantt" id="gantt" aria-label="Garis waktu kegiatan dari 2021 sampai sekarang">
+                <div class="gantt-axis" aria-hidden="true">
+<?php foreach ($tahunSumbu as $thn => $kiri): ?>
+                    <span style="left:<?= $kiri ?>"><?= $thn ?></span>
+<?php endforeach; ?>
                 </div>
+                <ol class="gantt-rows">
+<?php foreach ($urutMulai as $kunci => $p):
+    $awal  = $keBulan($p['mulai']);
+    $akhir = $keBulan($p['selesai'] ?? $bulanIni) + 1;
+?>
+                    <li>
+                        <a class="gantt-row" href="#p-<?= $kunci ?>">
+                            <span class="gantt-label"><?= $esc($p['nama']) ?><span class="gantt-date"><?= $esc($periode($p)) ?></span></span>
+                            <span class="gantt-track" aria-hidden="true">
+<?php foreach ($tahunSumbu as $kiri): ?>
+                                <i style="left:<?= $kiri ?>"></i>
+<?php endforeach; ?>
+                                <span class="gantt-bar<?= $p['selesai'] === null ? '' : ' is-done' ?>" style="left:<?= $persen($awal) ?>;width:<?= $persen($akhir - $awal) ?>"></span>
+                            </span>
+                        </a>
+                    </li>
+<?php endforeach; ?>
+                </ol>
+                <figcaption class="gantt-legend">
+                    <span><i class="key"></i>Masih berjalan</span>
+                    <span><i class="key is-done"></i>Selesai</span>
+                </figcaption>
+            </figure>
 
-                <div class="col reveal">
-                    <h3 class="col-title"><span class="col-icon" aria-hidden="true">&#128640;</span> Pengalaman Kerja</h3>
-                    <ol class="timeline">
-                        <li class="t-item">
-                            <span class="t-date sticker-orange">Jul 2022 – sekarang</span>
-                            <h4>PT Gobot Teknologi Indonesia</h4>
-                            <p class="t-sub">Founder · Gobot.ID</p>
-                            <p>Gobot.ID adalah penyedia layanan pelanggan berbasis AI (SaaS) untuk meningkatkan layanan dukungan perusahaan.</p>
-                            <ul class="t-points">
-                                <li>Menginisiasi sistem customer service berbasis AI dengan fokus implementasi B2B.</li>
-                                <li>Memimpin tim karyawan dan freelancer dalam pengembangan AI Customer Service.</li>
-                            </ul>
-                        </li>
-                        <li class="t-item">
-                            <span class="t-date sticker-pink">Agu 2021 – sekarang</span>
-                            <h4>Wibusoft.com</h4>
-                            <p class="t-sub">Founder</p>
-                            <p>Menyediakan layanan hiburan berbasis chatbot WhatsApp bagi pemilik komunitas.</p>
-                            <ul class="t-points">
-                                <li>Mengembangkan chatbot hiburan untuk komunitas informal, gamer, tech enthusiast, dan pencinta anime: <strong>100 ribu+ pengguna terdaftar</strong> dan ratusan pengguna aktif dalam 3 tahun terakhir.</li>
-                                <li>Merombak strategi penjualan sehingga pendapatan naik <strong>40% (sekitar Rp200 juta per tahun)</strong> dalam 2 tahun terakhir.</li>
-                            </ul>
-                        </li>
-                    </ol>
+<?php foreach ($perKelompok as $judulKelompok => $isiKelompok): ?>
+            <div class="group">
+                <h3 class="group-title"><?= $esc($judulKelompok) ?></h3>
+                <div class="group-body">
+<?php foreach ($isiKelompok as $kunci => $p): ?>
+                    <article class="entry" id="p-<?= $kunci ?>">
+                        <div class="entry-head">
+                            <h4><?= $esc($p['nama']) ?></h4>
+                            <span class="entry-date"><?= $esc($periode($p)) ?></span>
+                        </div>
+                        <p class="entry-role"><?= $esc($p['tempat'] === '' ? $p['peran'] : $p['peran'] . ', ' . $p['tempat']) ?></p>
+<?php if ($p['isi'] !== ''): ?>
+                        <p><?= $esc($p['isi']) ?></p>
+<?php endif; ?>
+<?php if (!empty($p['angka'])): ?>
+                        <dl class="figures">
+<?php foreach ($p['angka'] as [$nilai, $ket]): ?>
+                            <div><dt><?= $esc($ket) ?></dt><dd><?= $esc($nilai) ?></dd></div>
+<?php endforeach; ?>
+                        </dl>
+<?php endif; ?>
+                    </article>
+<?php endforeach; ?>
                 </div>
             </div>
+<?php endforeach; ?>
         </div>
     </section>
 
     <!-- ===================== KEAHLIAN ===================== -->
     <section class="section section-alt" id="keahlian" aria-labelledby="keahlian-title">
         <div class="container">
-            <header class="section-head reveal">
-                <span class="kicker">02 / Keahlian</span>
-                <h2 id="keahlian-title">Yang Saya Bawa</h2>
-                <p class="section-sub">Setiap keahlian disertai tempat saya memakainya, bukan sekadar angka persentase.</p>
-            </header>
+            <div class="section-head">
+                <h2 id="keahlian-title">Keahlian</h2>
+                <p>Setiap keahlian saya tulis bersama tempat saya memakainya.</p>
+            </div>
 
-            <div class="skills-grid">
-                <div class="panel panel-tech reveal">
-                    <h3 class="panel-title">Teknis</h3>
-                    <!-- GANTI: tambah/kurangi sesuai keahlian teknis Anda -->
-                    <ul class="skill-rows">
-                        <li><strong>Chatbot WhatsApp</strong><span>Wibusoft · sejak 2021</span></li>
-                        <li><strong>AI Customer Service (SaaS)</strong><span>Gobot.ID · sejak 2022</span></li>
-                        <li><strong>Aplikasi AI multi-model</strong><span>Fokus pengembangan saat ini</span></li>
-                        <li><strong>Machine Learning</strong><span>GDG on Campus · divisi ML</span></li>
-                        <li><strong>PHP, MySQL, HTML/CSS/JS</strong><span>Aplikasi RSVP kelompok</span></li>
-                        <li><strong>Git &amp; GitHub</strong><span>Kolaborasi branch &amp; pull request</span></li>
-                    </ul>
+            <div class="skills">
+                <div>
+                    <h3>Teknis</h3>
+                    <dl class="skill-list">
+                        <div><dt>Virtualisasi KVM</dt><dd>Membagi server dedicated Wibusoft menjadi beberapa mesin virtual</dd></div>
+                        <div><dt>Pemantauan Netdata</dt><dd>Mengawasi server yang menjalankan bot 24 jam</dd></div>
+                        <div><dt>Sistem operasi</dt><dd>Mendampingi praktikum di Laboratorium Informatika</dd></div>
+                        <div><dt>PHP, MySQL, Apache</dt><dd>Aplikasi RSVP kelompok dan laman ini</dd></div>
+                        <div><dt>Git dan GitHub</dt><dd>Repo bersama lima anggota kelompok</dd></div>
+                        <div><dt>Machine learning</dt><dd>Divisi ML di Google Developer Group on Campus</dd></div>
+                    </dl>
                 </div>
-
-                <div class="panel-stack">
-                    <div class="panel panel-soft reveal">
-                        <h3 class="panel-title">Bisnis &amp; Kepemimpinan</h3>
-                        <ul class="chip-list">
-                            <li class="chip chip-lime">Perencanaan strategis</li>
-                            <li class="chip chip-orange">Business development</li>
-                            <li class="chip chip-aqua">Strategi penjualan</li>
-                            <li class="chip chip-lime">Memimpin tim lintas budaya</li>
-                            <li class="chip chip-orange">Manajemen tim &amp; freelancer</li>
-                            <li class="chip chip-aqua">Pengembangan konsep produk</li>
-                            <li class="chip chip-lime">Problem solving</li>
-                        </ul>
-                    </div>
-                    <div class="panel panel-tools reveal">
-                        <h3 class="panel-title">Bidang yang Digeluti</h3>
-                        <ul class="chip-list chip-list-plain">
-                            <li class="chip">SaaS B2B</li>
-                            <li class="chip">Conversational AI</li>
-                            <li class="chip">Community product</li>
-                            <li class="chip">Cloud computing</li>
-                        </ul>
-                    </div>
+                <div>
+                    <h3>Nonteknis</h3>
+                    <dl class="skill-list">
+                        <div><dt>Memimpin tim</dt><dd>Karyawan dan freelancer yang mengembangkan Gobot.ID</dd></div>
+                        <div><dt>Strategi penjualan</dt><dd>Merombak penjualan Wibusoft hingga pendapatan naik 40%</dd></div>
+                        <div><dt>Pengembangan bisnis</dt><dd>Fokus B2B di Gobot.ID dan tim Business Development AIESEC</dd></div>
+                        <div><dt>Merintis produk</dt><dd>Dua produk chatbot, dari ide sampai dipakai pelanggan</dd></div>
+                        <div><dt>Mendampingi belajar</dt><dd>Membantu mahasiswa memahami materi praktikum</dd></div>
+                    </dl>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ===================== PORTOFOLIO ===================== -->
+    <!-- ===================== PROYEK ===================== -->
     <section class="section" id="portofolio" aria-labelledby="portofolio-title">
         <div class="container">
-            <header class="section-head reveal">
-                <span class="kicker">03 / Portofolio</span>
-                <h2 id="portofolio-title">Proyek &amp; Usaha</h2>
-                <p class="section-sub">Klik kartu untuk melihat detail. Pakai filter untuk memilih kategori.</p>
-            </header>
-
-            <div class="filter-bar reveal" role="group" aria-label="Filter kategori portofolio">
-                <button class="filter-btn" type="button" data-filter="semua" aria-pressed="true">Semua</button>
-                <button class="filter-btn" type="button" data-filter="ai" aria-pressed="false">AI</button>
-                <button class="filter-btn" type="button" data-filter="chatbot" aria-pressed="false">Chatbot</button>
-                <button class="filter-btn" type="button" data-filter="web" aria-pressed="false">Web</button>
-                <button class="filter-btn" type="button" data-filter="bisnis" aria-pressed="false">Bisnis</button>
+            <div class="section-head">
+                <h2 id="portofolio-title">Proyek</h2>
+                <p>Produk yang saya dirikan, server di belakangnya, dan aplikasi kelompok kuliah.</p>
             </div>
-            <p class="porto-count" id="portoCount" aria-live="polite">Menampilkan 4 proyek</p>
 
-            <div class="porto-grid">
-                <article class="porto-card" data-cat="ai bisnis">
-                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-1.svg" width="400" height="260" alt="Ilustrasi dasbor layanan pelanggan AI dengan percakapan bot dan agen" loading="lazy"></div>
-                    <div class="porto-body">
-                        <span class="porto-cat sticker-lime">AI &middot; SaaS</span>
-                        <h3><button class="porto-open" type="button" aria-haspopup="dialog">Gobot.ID — AI Customer Service</button></h3>
-                        <p class="porto-desc">Layanan pelanggan berbasis AI (SaaS) untuk perusahaan, dengan fokus implementasi B2B.</p>
-                        <span class="porto-more" aria-hidden="true">Lihat detail &rarr;</span>
-                    </div>
-                    <div class="porto-detail" hidden>
-                        <p>Produk utama PT Gobot Teknologi Indonesia, perusahaan yang saya dirikan pada Juli 2022. Gobot.ID membantu perusahaan meningkatkan layanan dukungan pelanggan dengan sistem customer service berbasis AI.</p>
-                        <p><strong>Peran saya:</strong> founder; menginisiasi sistem AI customer service, menentukan fokus B2B, dan memimpin tim karyawan serta freelancer dalam pengembangannya.</p>
-                        <p><a href="https://gobot.id" target="_blank" rel="noopener noreferrer">gobot.id</a></p><!-- GANTI bila alamat situs berbeda -->
-                        <ul class="detail-tags"><li>AI</li><li>SaaS</li><li>B2B</li><li>Kepemimpinan</li></ul>
-                    </div>
+            <div class="filter-bar" role="group" aria-label="Filter kategori proyek">
+                <button class="filter-btn" type="button" data-filter="semua" aria-pressed="true">Semua</button>
+                <button class="filter-btn" type="button" data-filter="produk" aria-pressed="false">Produk</button>
+                <button class="filter-btn" type="button" data-filter="infrastruktur" aria-pressed="false">Infrastruktur</button>
+                <button class="filter-btn" type="button" data-filter="kuliah" aria-pressed="false">Kuliah</button>
+            </div>
+            <p class="visually-hidden" id="projectCount" aria-live="polite"></p>
+
+            <div class="projects">
+                <article class="project" data-cat="produk">
+                    <img src="<?= ASET_URL ?>/img/proyek-wibusoft.jpg" width="1280" height="674" loading="lazy" alt="Halaman depan wibusoft.com dengan judul Bot WhatsApp tanpa coding, siap pakai dalam semenit">
+                    <h3><button class="project-open" type="button" aria-haspopup="dialog">Wibusoft</button></h3>
+                    <p>Chatbot WhatsApp untuk komunitas, aktif 24 jam, dengan 130 ribu+ pengguna terdaftar dan 500+ grup aktif.</p>
+                    <span class="project-more" aria-hidden="true">Lihat detail</span>
+                    <template>
+                        <p>Banyak komunitas ingin punya bot WhatsApp yang selalu aktif tanpa menulis kode atau mengurus server sendiri. Wibusoft saya dirikan pada Agustus 2021 untuk kebutuhan itu.</p>
+                        <p><strong>Peran saya:</strong> founder. Saya memegang sisi bisnis dan menyiapkan server, sedangkan kode aplikasi ditulis oleh developer di tim saya.</p>
+                        <p><strong>Hasil:</strong> 34 ribu+ klik dari 81 ribu+ tayangan Google Search dalam 12 bulan. Pendapatan naik 40% (Rp200 juta per tahun) dalam 2 tahun terakhir setelah strategi penjualan saya rombak.</p>
+                        <p><a href="https://wibusoft.com" target="_blank" rel="noopener noreferrer">Buka wibusoft.com</a></p>
+                    </template>
                 </article>
 
-                <article class="porto-card" data-cat="chatbot bisnis">
-                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-2.svg" width="400" height="260" alt="Ilustrasi ponsel berisi obrolan chatbot hiburan dengan stiker game dan anime" loading="lazy"></div>
-                    <div class="porto-body">
-                        <span class="porto-cat sticker-violet">Chatbot</span>
-                        <h3><button class="porto-open" type="button" aria-haspopup="dialog">Wibusoft — Chatbot Hiburan WhatsApp</button></h3>
-                        <p class="porto-desc">Chatbot hiburan untuk komunitas gamer, tech enthusiast, dan pencinta anime dengan 100 ribu+ pengguna terdaftar.</p>
-                        <span class="porto-more" aria-hidden="true">Lihat detail &rarr;</span>
-                    </div>
-                    <div class="porto-detail" hidden>
-                        <p>Usaha pertama saya sejak Agustus 2021: layanan hiburan berbasis chatbot WhatsApp yang disediakan untuk para pemilik komunitas. Penggunanya mencakup komunitas informal, gamer, tech enthusiast, dan pencinta anime.</p>
-                        <p><strong>Hasil:</strong> lebih dari 100 ribu pengguna terdaftar dan ratusan pengguna aktif dalam 3 tahun terakhir. Setelah strategi penjualan dirombak, pendapatan naik 40% atau sekitar Rp200 juta per tahun dalam 2 tahun terakhir.</p>
-                        <p><a href="https://wibusoft.com" target="_blank" rel="noopener noreferrer">wibusoft.com</a></p>
-                        <ul class="detail-tags"><li>WhatsApp Bot</li><li>Komunitas</li><li>Strategi penjualan</li></ul>
-                    </div>
+                <article class="project" data-cat="produk">
+                    <img src="<?= ASET_URL ?>/img/proyek-gobot.jpg" width="1280" height="674" loading="lazy" alt="Halaman depan gobot.id dengan judul AI Support Customer Service">
+                    <h3><button class="project-open" type="button" aria-haspopup="dialog">Gobot.ID</button></h3>
+                    <p>Platform layanan pelanggan berbasis AI untuk bisnis, ditawarkan sebagai SaaS.</p>
+                    <span class="project-more" aria-hidden="true">Lihat detail</span>
+                    <template>
+                        <p>Gobot.ID adalah produk PT Gobot Teknologi Indonesia yang saya dirikan pada Juli 2022. Sistem ini membantu bisnis melayani pelanggan dengan AI.</p>
+                        <p><strong>Peran saya:</strong> founder. Saya merintis produk ini sebagai SaaS dengan fokus B2B, lalu memimpin karyawan dan freelancer yang mengembangkannya.</p>
+                        <p><a href="https://gobot.id" target="_blank" rel="noopener noreferrer">Buka gobot.id</a></p>
+                    </template>
                 </article>
 
-                <article class="porto-card" data-cat="web">
-                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-3.svg" width="400" height="260" alt="Ilustrasi tiket acara dan bar sisa kuota aplikasi RSVP di lima server" loading="lazy"></div>
-                    <div class="porto-body">
-                        <span class="porto-cat sticker-aqua">Web</span>
-                        <h3><button class="porto-open" type="button" aria-haspopup="dialog">Aplikasi RSVP Kelompok (Komputasi Awan)</button></h3>
-                        <p class="porto-desc">Aplikasi pendaftaran acara berbasis PHP &amp; MySQL dengan sisa kuota real-time di lima server anggota.</p>
-                        <span class="porto-more" aria-hidden="true">Lihat detail &rarr;</span>
-                    </div>
-                    <div class="porto-detail" hidden>
-                        <p>Proyek kelompok mata kuliah Komputasi Awan dan Terdistribusi. Lima anggota menjalankan kode yang sama di server masing-masing; setiap pendaftaran mencatat server penerimanya, dan transaksi database menjaga agar kuota tidak terlampaui.</p>
-                        <p><strong>Peran saya (route m1):</strong> partial banner <em>served by</em>, ringkasan acara untuk personal page, dan tampilan aplikasi.</p>
-                        <ul class="detail-tags"><li>PHP</li><li>MySQL</li><li>XAMPP</li><li>Git</li></ul>
-                    </div>
+                <article class="project" data-cat="infrastruktur">
+                    <img src="<?= ASET_URL ?>/img/proyek-server.svg" width="1280" height="674" loading="lazy" alt="Diagram server dedicated yang dibagi KVM menjadi tiga mesin virtual dan dipantau Netdata">
+                    <h3><button class="project-open" type="button" aria-haspopup="dialog">Server untuk layanan 24 jam</button></h3>
+                    <p>Penyiapan server Wibusoft: satu server dedicated dibagi dengan KVM dan dipantau dengan Netdata.</p>
+                    <span class="project-more" aria-hidden="true">Lihat detail</span>
+                    <template>
+                        <p>Bot Wibusoft berjalan sepanjang hari, jadi servernya perlu susunan yang jelas dan pemantauan terus-menerus.</p>
+                        <p><strong>Yang saya kerjakan:</strong> mulai dari satu server dedicated, membuat mesin virtual KVM di atasnya, lalu memakai Netdata untuk memantau server.</p>
+                        <p><strong>Catatan:</strong> diagram ini disederhanakan. Jumlah mesin virtual hanya contoh, dan rincian internal tidak dipublikasikan.</p>
+                    </template>
                 </article>
 
-                <article class="porto-card" data-cat="bisnis">
-                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-4.svg" width="400" height="260" alt="Ilustrasi papan strategi bisnis dengan grafik pertumbuhan dan catatan rencana" loading="lazy"></div>
-                    <div class="porto-body">
-                        <span class="porto-cat sticker-orange">Bisnis</span>
-                        <h3><button class="porto-open" type="button" aria-haspopup="dialog">Strategic Commercial Growth — AIESEC in Bandung</button></h3>
-                        <p class="porto-desc">Kerja tim pengembangan bisnis untuk pertumbuhan komersial organisasi, Januari 2025 – Februari 2026.</p>
-                        <span class="porto-more" aria-hidden="true">Lihat detail &rarr;</span>
-                    </div>
-                    <div class="porto-detail" hidden>
-                        <p>Sebagai Team Member Business Development di AIESEC in Bandung, saya tergabung dalam Strategic Commercial Growth I: tim yang bertugas mengembangkan sisi komersial dan kemitraan organisasi.</p>
-                        <p><strong>Yang saya bawa:</strong> pengalaman merintis usaha sendiri, perencanaan strategis, dan kerja sama dalam tim lintas budaya.</p>
-                        <!-- GANTI: tambahkan capaian konkret (jumlah mitra, program, dsb.) bila ada -->
-                        <ul class="detail-tags"><li>Business Development</li><li>Kemitraan</li><li>Organisasi</li></ul>
-                    </div>
+                <article class="project" data-cat="infrastruktur kuliah">
+                    <img src="<?= ASET_URL ?>/img/proyek-rsvp.jpg" width="1280" height="674" loading="lazy" alt="Halaman aplikasi RSVP berisi daftar acara, kolom pencarian, dan sisa kuota">
+                    <h3><button class="project-open" type="button" aria-haspopup="dialog">Aplikasi RSVP kelompok</button></h3>
+                    <p>Pendaftaran acara dengan PHP dan MySQL yang disiapkan untuk lima server di balik load balancer.</p>
+                    <span class="project-more" aria-hidden="true">Lihat detail</span>
+                    <template>
+                        <p>Proyek mata kuliah Komputasi Awan dan Terdistribusi. Lima anggota menjalankan kode yang sama di server masing-masing. Setiap pendaftaran mencatat server penerimanya, dan transaksi database menjaga agar kuota tidak terlampaui.</p>
+                        <p><strong>Bagian saya (route m1):</strong> banner server yang melayani, ringkasan acara untuk personal page, dan tampilan aplikasi.</p>
+                        <p><a href="app/">Buka aplikasi</a> atau <a href="https://github.com/noizydev/rsvp-app" target="_blank" rel="noopener noreferrer">lihat kodenya di GitHub</a></p>
+                    </template>
                 </article>
             </div>
         </div>
     </section>
 
-    <!-- ===================== RSVP KELOMPOK ===================== -->
-    <section class="section section-rsvp" id="rsvp" aria-labelledby="rsvp-title">
+    <!-- ===================== ACARA KELOMPOK (RSVP) ===================== -->
+    <section class="section section-alt" id="rsvp" aria-labelledby="rsvp-title">
         <div class="container">
-            <header class="section-head reveal">
-                <span class="kicker">04 / Acara</span>
-                <h2 id="rsvp-title">Acara Kelompok (RSVP)</h2>
-                <p class="section-sub">Daftar acara dari aplikasi RSVP kelompok kami. Cek sisa kuota, lalu amankan kursimu sebelum penuh.</p>
-            </header>
-
-            <div class="rsvp-wrap reveal">
-                <?php include __DIR__ . '/app/partials/ringkasan.php'; ?>
+            <div class="section-head">
+                <h2 id="rsvp-title">Acara kelompok</h2>
+                <p>Acara terdekat dari aplikasi RSVP kelompok kami. Sisa kuota diambil langsung dari database.</p>
             </div>
-
-            <div class="rsvp-cta reveal">
-                <a class="btn btn-primary btn-big" href="app/">Buka Aplikasi RSVP</a>
+            <?php include __DIR__ . '/app/partials/ringkasan.php'; ?>
+            <div class="btn-row">
+                <a class="btn btn-primary" href="app/">Buka aplikasi RSVP</a>
             </div>
         </div>
     </section>
 
     <!-- ===================== KONTAK ===================== -->
-    <section class="section section-alt" id="kontak" aria-labelledby="kontak-title">
-        <div class="container">
-            <header class="section-head reveal">
-                <span class="kicker">05 / Kontak</span>
-                <h2 id="kontak-title">Mari Terhubung</h2>
-                <p class="section-sub">Tertarik kolaborasi soal AI, chatbot, atau pengembangan bisnis? Kirim pesan saja.</p>
-            </header>
-
-            <div class="contact-grid">
-                <div class="panel contact-info reveal">
-                    <h3 class="panel-title">Temukan saya di</h3>
-                    <ul class="social-list">
-                        <li>
-                            <a class="social social-mail" href="mailto:daffandrifaiz@student.telkomuniversity.ac.id">
-                                <span class="social-label">Email</span>
-                                <span class="social-value">daffandrifaiz@student.telkomuniversity.ac.id</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="social social-in" href="https://www.linkedin.com/in/daffandri/" target="_blank" rel="noopener noreferrer">
-                                <span class="social-label">LinkedIn</span>
-                                <span class="social-value">linkedin.com/in/daffandri</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="social social-gh" href="https://github.com/noizydev" target="_blank" rel="noopener noreferrer">
-                                <span class="social-label">GitHub</span>
-                                <span class="social-value">github.com/noizydev</span>
-                            </a>
-                        </li>
-                    </ul>
-                    <p class="contact-note">Berbasis di Bandung · terbuka untuk diskusi produk AI dan kemitraan.</p>
-                </div>
-
-                <form class="panel contact-form reveal" id="contactForm" action="#" method="post" novalidate>
-                    <h3 class="panel-title">Kirim Pesan</h3>
-                    <div class="field">
-                        <label for="nama">Nama</label>
-                        <input type="text" id="nama" name="nama" autocomplete="name" required minlength="3" aria-describedby="namaError" placeholder="Nama lengkap">
-                        <p class="error" id="namaError"></p>
-                    </div>
-                    <div class="field">
-                        <label for="email">Email</label>
-                        <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="emailError" placeholder="nama@contoh.com">
-                        <p class="error" id="emailError"></p>
-                    </div>
-                    <div class="field">
-                        <label for="pesan">Pesan <span class="char-count" id="pesanCount" aria-hidden="true">0/500</span></label>
-                        <textarea id="pesan" name="pesan" rows="5" required minlength="10" maxlength="500" aria-describedby="pesanError" placeholder="Ceritakan ide atau kebutuhanmu..."></textarea>
-                        <p class="error" id="pesanError"></p>
-                    </div>
-                    <button class="btn btn-primary" type="submit">Kirim Pesan</button>
-                    <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
-                </form>
+    <section class="contact" id="kontak" aria-labelledby="kontak-title">
+        <div class="container contact-grid">
+            <div>
+                <h2 id="kontak-title">Kontak</h2>
+                <p class="contact-lead">Terbuka untuk diskusi soal infrastruktur cloud, chatbot, dan kerja sama produk.</p>
+                <ul class="contact-links">
+                    <li><span>Email</span><a href="mailto:daffandrifaiz@student.telkomuniversity.ac.id">daffandrifaiz@student.<wbr>telkomuniversity.ac.id</a></li>
+                    <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/daffandri/" target="_blank" rel="noopener noreferrer">linkedin.com/in/daffandri</a></li>
+                    <li><span>GitHub</span><a href="https://github.com/noizydev" target="_blank" rel="noopener noreferrer">github.com/noizydev</a></li>
+                </ul>
             </div>
+
+            <form class="contact-form" id="contactForm" action="mailto:daffandrifaiz@student.telkomuniversity.ac.id" method="post" enctype="text/plain" novalidate>
+                <div class="field">
+                    <label for="nama">Nama</label>
+                    <input type="text" id="nama" name="nama" autocomplete="name" required minlength="3" aria-describedby="namaError">
+                    <p class="error" id="namaError"></p>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="emailError">
+                    <p class="error" id="emailError"></p>
+                </div>
+                <div class="field">
+                    <label for="pesan">Pesan</label>
+                    <textarea id="pesan" name="pesan" rows="5" required minlength="10" maxlength="500" aria-describedby="pesanError pesanCount"></textarea>
+                    <div class="field-foot">
+                        <p class="error" id="pesanError"></p>
+                        <span class="char-count" id="pesanCount">0/500</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit">Tulis di aplikasi email</button>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+            </form>
         </div>
     </section>
 </main>
 
 <footer class="site-footer">
     <div class="container footer-inner">
-        <p class="footer-name">
-            <strong><?= htmlspecialchars(MEMBER_NAMA) ?></strong>
-            <span class="footer-nim">NIM <?= htmlspecialchars(MEMBER_NIM) ?></span>
-        </p>
-        <p>&copy; <span id="year">2026</span> &middot; S1 Informatika, Telkom University &middot; Tugas 1 Komputasi Awan dan Terdistribusi</p>
-        <a class="back-top" href="#profil">Kembali ke atas &uarr;</a>
+        <p><?= $esc(MEMBER_NAMA) ?>, NIM <?= $esc(MEMBER_NIM) ?></p>
+        <p>Tugas Komputasi Awan dan Terdistribusi, <?= $esc(substr($bulanIni, 0, 4)) ?></p>
     </div>
 </footer>
 
-<dialog class="modal" id="portoModal" aria-labelledby="modalTitle">
+<dialog class="modal" id="projectModal" aria-labelledby="modalTitle">
     <div class="modal-box">
-        <button class="modal-close" type="button" aria-label="Tutup detail proyek">&times;</button>
-        <img class="modal-img" id="modalImg" src="<?= ASET_URL ?>/img/portfolio-1.svg" width="400" height="260" alt="">
+        <button class="icon-btn modal-close" type="button" aria-label="Tutup detail proyek">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <img id="modalImg" src="<?= ASET_URL ?>/img/proyek-wibusoft.jpg" width="1280" height="674" alt="">
         <div class="modal-content">
-            <span class="modal-cat" id="modalCat"></span>
             <h3 id="modalTitle">Detail proyek</h3>
             <div class="modal-body" id="modalBody"></div>
         </div>
