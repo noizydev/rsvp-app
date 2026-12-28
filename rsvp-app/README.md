@@ -8,8 +8,8 @@ setiap data yang tersimpan mencatat `route_id` server yang menerimanya.
 
 | Route | Nama | NIM | Peran |
 |---|---|---|---|
-| `m0` | Hasnat Ferdiananda | 103012430038 | Ketua (koordinasi repo) |
-| `m1` | Daffandri Faiz Zhafransyah | 103012400056 | Anggota |
+| `m0` | Daffandri Faiz Zhafransyah | 103012400056 | Ketua (koordinasi repo) |
+| `m1` | Hasnat Ferdiananda | 103012430038 | Anggota |
 | `m2` | Rasyid Ridlo | 103012400042 | Anggota |
 | `m3` | Gathfan Fadhilah Ananda Syukur | 103012400298 | Anggota |
 | `m4` | Faqih Hanif Abdul Rahman | 103012400405 | Anggota |
@@ -37,13 +37,15 @@ setiap data yang tersimpan mencatat `route_id` server yang menerimanya.
 ## Struktur
 
 ```
-app/                       ← repo ini (git clone ke htdocs/personal/app)
+app/                       ← salinan folder rsvp-app/ dari repo kelompok
 ├── index.php              ← halaman aplikasi
 ├── daftar.php             ← handler POST pendaftaran (transaksi)
 ├── tambah_acara.php       ← handler POST acara baru
 ├── api/kuota.php          ← JSON sisa kuota (AJAX)
 ├── lib/
-│   ├── bootstrap.php      ← memuat identity.php, db.php, helpers.php
+│   ├── bootstrap.php      ← memuat semua file lib/
+│   ├── server.php         ← identitas laman (MEMBER_*) dan server (SERVER_ROUTE, SERVER_IP)
+│   ├── session.php        ← session di tabel `sesi`, dipakai bersama semua server
 │   ├── db.php             ← koneksi PDO (membaca ../config/db.php)
 │   └── helpers.php        ← escaping, CSRF, flash, validasi, format tanggal
 ├── partials/
@@ -51,7 +53,7 @@ app/                       ← repo ini (git clone ke htdocs/personal/app)
 │   └── ringkasan.php      ← ringkasan acara untuk personal page
 ├── assets/app.css, app.js
 └── sql/
-    ├── schema.sql         ← skema + data awal (anggota, acara)
+    ├── schema.sql         ← skema + data awal (anggota, acara, sesi)
     └── create_user.sql    ← user app_local dengan hak minimum
 ```
 
@@ -66,16 +68,36 @@ htdocs/personal/
     └── db.php             ← kredensial database lokal
 ```
 
+## Berjalan di balik load balancer
+
+Setiap virtual host web menyetel dua variabel. Tanpa keduanya (XAMPP), aplikasi berjalan seperti satu server biasa.
+
+```apache
+SetEnv SERVER_ROUTE m1
+SetEnv SERVER_IP 10.184.0.3
+```
+
+- **Banner** menampilkan route dan IP server yang melayani, terpisah dari nama pemilik laman.
+- **`route_id`** pada data tersimpan adalah server yang menerima request, bukan pemilik laman.
+- **Pendaftaran tetap di satu server.** Tautan dan form aplikasi memakai `url_server()`, yang menambahkan
+  `?server=m0`. Load balancer membacanya (`stickysession=server`), sehingga data dicatat oleh server yang
+  menampilkan form. Tautan baru di aplikasi juga harus memakai `url_server()`, dan tautan dari personal page
+  ke aplikasi memakai `<?= APP_URL ?>`.
+- **Session** disimpan di tabel `sesi`, sehingga form yang ditampilkan satu server bisa diproses server lain.
+  Jika tabel itu belum ada, aplikasi kembali memakai file session bawaan PHP (hanya cocok untuk satu server).
+- **Aset personal page** selalu ditulis dengan `<?= ASET_URL ?>/…`, bukan `assets/…`, supaya CSS dan gambar
+  tidak tertukar dengan milik anggota lain. Contoh: `<img src="<?= ASET_URL ?>/img/foto.jpg">`.
+
+Konfigurasi Apache lengkap ada di `BRIEFING-GCP.md` di root repo.
+
 ## Instalasi (XAMPP, Windows)
 
 1. Jalankan **Apache** dan **MySQL** dari XAMPP Control Panel.
-2. Siapkan folder personal page di `C:\xampp\htdocs\personal\` (berisi `index.php`,
-   `identity.php`, `config/`).
-3. Clone repo ini sebagai folder `app`:
+2. Clone repo kelompok:
    ```bash
-   cd C:/xampp/htdocs/personal
-   git clone https://github.com/<akun-ketua>/<nama-repo>.git app
+   git clone https://github.com/noizydev/rsvp-app.git
    ```
+3. Salin isi `personal-mX-nama/personal/` milik Anda (sudah termasuk `app/`) ke `C:\xampp\htdocs\personal\`.
 4. Buka `http://localhost/phpmyadmin` → tab **Import** → pilih `app/sql/schema.sql` → **Go**.
    (Peringatan: impor ulang akan menghapus dan membuat ulang tabel.)
 5. Tab **SQL** → tempel isi `app/sql/create_user.sql` (ganti password bila perlu) → **Go**.
@@ -83,8 +105,8 @@ htdocs/personal/
 7. Pastikan `identity.php` berisi route Anda sendiri (`m0`…`m4`).
 8. Buka `http://localhost/personal/` dan `http://localhost/personal/app/`.
 
-Memperbarui ke versi terbaru: `cd C:/xampp/htdocs/personal/app && git pull`.
-Folder `app/` tidak boleh diubah langsung di laptop; semua perubahan lewat branch + pull request.
+Memperbarui ke versi terbaru: `git pull` di folder repo, lalu ulangi langkah 3.
+Perubahan aplikasi dikerjakan di `rsvp-app/`, lalu disalin ke kelima folder `personal-m*/personal/app/`.
 
 ## Alur kerja Git
 

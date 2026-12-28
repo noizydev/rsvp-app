@@ -157,7 +157,7 @@
 
   function poll() {
     if (document.hidden || !window.fetch) return;
-    fetch('api/kuota.php', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+    fetch(document.body.dataset.kuotaUrl || 'api/kuota.php', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         if (!data.ok) throw new Error(data.error || 'gagal');

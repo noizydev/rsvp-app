@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/identity.php'; ?>
+<?php require_once __DIR__ . '/identity.php'; require_once __DIR__ . '/app/lib/server.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,11 +7,11 @@
     <title><?= htmlspecialchars(MEMBER_NAMA) ?> (<?= htmlspecialchars(MEMBER_NIM) ?>) — Web Developer &amp; Asisten Praktikum</title>
     <meta name="description" content="Laman personal <?= htmlspecialchars(MEMBER_NAMA) ?>, mahasiswa S1 Informatika Telkom University: pengembang aplikasi web dan bot Discord, asisten praktikum dan asisten dosen pemrograman.">
     <meta name="theme-color" content="#FFF4DE">
-    <link rel="icon" href="assets/img/avatar.svg" type="image/svg+xml">
+    <link rel="icon" href="<?= ASET_URL ?>/img/avatar.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="<?= ASET_URL ?>/css/style.css">
     <script>
         // Pasang tema tersimpan sebelum halaman digambar agar tidak berkedip.
         (function () {
@@ -53,7 +53,7 @@
                 <li><a href="#portofolio">Portofolio</a></li>
                 <li><a href="#rsvp">Acara</a></li>
                 <li><a href="#kontak">Kontak</a></li>
-                <li><a class="nav-app" href="app/">Aplikasi RSVP</a></li>
+                <li><a class="nav-app" href="<?= APP_URL ?>">Aplikasi RSVP</a></li>
             </ul>
         </nav>
     </div>
@@ -91,7 +91,7 @@
 
             <div class="hero-art reveal">
                 <figure class="avatar-frame">
-                    <img src="assets/img/avatar.svg" width="240" height="240" alt="Avatar ilustrasi <?= htmlspecialchars(MEMBER_NAMA) ?> memakai hoodie dengan stiker gamepad">
+                    <img src="<?= ASET_URL ?>/img/avatar.svg" width="240" height="240" alt="Avatar ilustrasi <?= htmlspecialchars(MEMBER_NAMA) ?> memakai hoodie dengan stiker gamepad">
                 </figure>
                 <span class="float-sticker fs-1" aria-hidden="true">Next.js</span>
                 <span class="float-sticker fs-2" aria-hidden="true">Spring Boot</span>
@@ -266,7 +266,7 @@
 
             <div class="porto-grid">
                 <article class="porto-card" data-cat="web">
-                    <div class="porto-media"><img src="assets/img/portfolio-1.svg" width="400" height="260" alt="Ilustrasi jendela browser berisi kalender acara dan daftar peserta yang sudah RSVP" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-1.svg" width="400" height="260" alt="Ilustrasi jendela browser berisi kalender acara dan daftar peserta yang sudah RSVP" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-sky">Web</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Aplikasi RSVP Kelompok (Komputasi Awan)</button></h3>
@@ -281,7 +281,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="bot">
-                    <div class="porto-media"><img src="assets/img/portfolio-2.svg" width="400" height="260" alt="Ilustrasi jendela chat Discord berisi perintah bot dan lencana 100 server" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-2.svg" width="400" height="260" alt="Ilustrasi jendela chat Discord berisi perintah bot dan lencana 100 server" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-coral">Bot</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Glitchtrap — Bot Discord Serbaguna</button></h3>
@@ -296,7 +296,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="web bot">
-                    <div class="porto-media"><img src="assets/img/portfolio-3.svg" width="400" height="260" alt="Ilustrasi dashboard web dengan sakelar pengaturan, grafik, dan ikon database" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-3.svg" width="400" height="260" alt="Ilustrasi dashboard web dengan sakelar pengaturan, grafik, dan ikon database" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-yellow">Web &middot; Bot</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Glitchtrap — Dashboard &amp; Backend</button></h3>
@@ -311,7 +311,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="mengajar">
-                    <div class="porto-media"><img src="assets/img/portfolio-4.svg" width="400" height="260" alt="Ilustrasi papan tulis berisi diagram linked list, tumpukan stack, dan pohon biner" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-4.svg" width="400" height="260" alt="Ilustrasi papan tulis berisi diagram linked list, tumpukan stack, dan pohon biner" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-lilac">Mengajar</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Asisten Praktikum &amp; Asisten Dosen</button></h3>
@@ -326,7 +326,7 @@
                 </article>
 
                 <article class="porto-card" data-cat="konten">
-                    <div class="porto-media"><img src="assets/img/portfolio-5.svg" width="400" height="260" alt="Ilustrasi layar siaran langsung dengan tombol putar, lampu LIVE, dan mikrofon" loading="lazy"></div>
+                    <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-5.svg" width="400" height="260" alt="Ilustrasi layar siaran langsung dengan tombol putar, lampu LIVE, dan mikrofon" loading="lazy"></div>
                     <div class="porto-body">
                         <span class="porto-cat sticker-mint">Konten</span>
                         <h3><button class="porto-open" type="button" aria-haspopup="dialog">Konten Kreator &amp; Streamer</button></h3>
@@ -357,7 +357,7 @@
             </div>
 
             <div class="rsvp-cta reveal">
-                <a class="btn btn-primary btn-big" href="app/">Buka Aplikasi RSVP</a>
+                <a class="btn btn-primary btn-big" href="<?= APP_URL ?>">Buka Aplikasi RSVP</a>
             </div>
         </div>
     </section>
@@ -436,7 +436,7 @@
 <dialog class="modal" id="portoModal" aria-labelledby="modalTitle">
     <div class="modal-box">
         <button class="modal-close" type="button" aria-label="Tutup detail proyek">&times;</button>
-        <img class="modal-img" id="modalImg" src="assets/img/portfolio-1.svg" width="400" height="260" alt="">
+        <img class="modal-img" id="modalImg" src="<?= ASET_URL ?>/img/portfolio-1.svg" width="400" height="260" alt="">
         <div class="modal-content">
             <span class="modal-cat" id="modalCat"></span>
             <h3 id="modalTitle">Detail proyek</h3>
@@ -445,6 +445,6 @@
     </div>
 </dialog>
 
-<script src="assets/js/main.js" defer></script>
+<script src="<?= ASET_URL ?>/js/main.js" defer></script>
 </body>
 </html>

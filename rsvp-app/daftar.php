@@ -60,7 +60,7 @@ try {
     );
     $stmt->execute([
         ':acara_id' => $data['acara_id'],
-        ':route_id' => MEMBER_ROUTE,
+        ':route_id' => SERVER_ROUTE,
         ':nama'     => $data['nama'],
         ':email'    => $data['email'],
         ':instansi' => $data['instansi'] !== '' ? $data['instansi'] : null,
@@ -73,7 +73,7 @@ try {
 
     $sisa = (int) $acara['kuota'] - (int) $acara['terisi'] - 1;
     flash_set('success', 'Pendaftaran berhasil! ' . $data['nama'] . ' terdaftar di "' . $acara['judul']
-        . '" (diterima server ' . MEMBER_ROUTE . '). Sisa kuota: ' . $sisa . '.');
+        . '" (diterima server ' . SERVER_ROUTE . '). Sisa kuota: ' . $sisa . '.');
     redirect($back);
 } catch (PDOException $ex) {
     if ($pdo instanceof PDO && $pdo->inTransaction()) {

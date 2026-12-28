@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/identity.php'; ?>
+<?php require_once __DIR__ . '/identity.php'; require_once __DIR__ . '/app/lib/server.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,11 +7,11 @@
   <title><?= htmlspecialchars(MEMBER_NAMA, ENT_QUOTES, 'UTF-8') ?> — Data &amp; Machine Learning Enthusiast</title>
   <meta name="description" content="Laman personal <?= htmlspecialchars(MEMBER_NAMA, ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars(MEMBER_NIM, ENT_QUOTES, 'UTF-8') ?>), mahasiswa S1 Informatika Telkom University yang menekuni data, machine learning, dan visualisasi data.">
   <meta name="color-scheme" content="dark light">
-  <link rel="icon" href="assets/img/avatar.svg" type="image/svg+xml">
+  <link rel="icon" href="<?= ASET_URL ?>/img/avatar.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Poppins:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="<?= ASET_URL ?>/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
   <script>
     /* Terapkan tema tersimpan sebelum halaman digambar agar tidak berkedip */
     (function () {
@@ -20,6 +20,7 @@
       try {
         var t = localStorage.getItem('gf-theme');
         if (t === 'light' || t === 'dark') { root.setAttribute('data-theme', t); }
+        else { root.setAttribute('data-theme', 'light'); }
       } catch (e) { /* localStorage tidak tersedia */ }
     })();
   </script>
@@ -28,13 +29,8 @@
 <?php include __DIR__ . '/app/partials/served_by.php'; ?>
   <a class="skip-link" href="#main">Langsung ke konten utama</a>
 
-  <!-- Latar: gradien + gumpalan blur yang melayang -->
-  <div class="bg-scene" aria-hidden="true">
-    <span class="blob blob-1"></span>
-    <span class="blob blob-2"></span>
-    <span class="blob blob-3"></span>
-    <span class="blob blob-4"></span>
-  </div>
+  <!-- Latar bersih -->
+  <div class="bg-scene" aria-hidden="true"></div>
 
   <header class="site-header" id="site-header">
     <div class="nav-wrap glass">
@@ -51,7 +47,7 @@
           <li><a href="#portofolio">Portofolio</a></li>
           <li><a href="#rsvp">Acara</a></li>
           <li><a href="#kontak">Kontak</a></li>
-          <li><a class="nav-cta" href="app/">Aplikasi RSVP</a></li>
+          <li><a class="nav-cta" href="<?= APP_URL ?>">Aplikasi RSVP</a></li>
         </ul>
       </nav>
 
@@ -71,7 +67,7 @@
     <!-- ============ HERO ============ -->
     <section class="hero" id="beranda" aria-labelledby="hero-title">
       <div class="avatar-ring reveal">
-        <img src="assets/img/avatar.jpg" alt="Foto Gathfan Fadhilah Ananda Syukur" width="168" height="168">
+        <img src="<?= ASET_URL ?>/img/avatar.jpg" alt="Foto Gathfan Fadhilah Ananda Syukur" width="168" height="168">
       </div>
       <p class="hero-eyebrow reveal"><span class="pulse-dot" aria-hidden="true"></span> S1 Informatika · Telkom University</p>
       <h1 id="hero-title" class="reveal"><?= htmlspecialchars(MEMBER_NAMA, ENT_QUOTES, 'UTF-8') ?></h1>
@@ -265,7 +261,7 @@
         <article class="porto-card glass reveal" data-category="dataviz"
           data-detail="Dashboard interaktif untuk menjelajahi data gempa bumi Indonesia lima tahun terakhir. Data dibersihkan dengan Pandas, lalu divisualisasikan sebagai peta sebaran, histogram magnitudo, dan tren bulanan sehingga pola wilayah rawan gempa lebih mudah terlihat."
           data-tools="Python, Pandas, Plotly, Streamlit">
-          <div class="porto-media"><img src="assets/img/portfolio-1.svg" alt="Ilustrasi dashboard dengan titik sebaran gempa dan grafik batang" width="800" height="500" loading="lazy"></div>
+          <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-1.svg" alt="Ilustrasi dashboard dengan titik sebaran gempa dan grafik batang" width="800" height="500" loading="lazy"></div>
           <div class="porto-body">
             <span class="tag" data-cat="dataviz">Visualisasi Data</span>
             <h3>Dashboard Sebaran Gempa Indonesia</h3>
@@ -277,7 +273,7 @@
         <article class="porto-card glass reveal" data-category="ml"
           data-detail="Model klasifikasi sentimen untuk ulasan aplikasi berbahasa Indonesia di Play Store. Tahapannya meliputi scraping ulasan, preprocessing teks (case folding, stopword, stemming), pembobotan TF-IDF, lalu perbandingan Naive Bayes dan Logistic Regression yang dievaluasi dengan confusion matrix."
           data-tools="Python, scikit-learn, Sastrawi, TF-IDF">
-          <div class="porto-media"><img src="assets/img/portfolio-2.svg" alt="Ilustrasi gelembung chat positif dan negatif serta confusion matrix" width="800" height="500" loading="lazy"></div>
+          <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-2.svg" alt="Ilustrasi gelembung chat positif dan negatif serta confusion matrix" width="800" height="500" loading="lazy"></div>
           <div class="porto-body">
             <span class="tag" data-cat="ml">Machine Learning</span>
             <h3>Klasifikasi Sentimen Ulasan Aplikasi</h3>
@@ -289,7 +285,7 @@
         <article class="porto-card glass reveal" data-category="web"
           data-detail="Aplikasi RSVP acara kelompok untuk tugas Komputasi Awan dan Terdistribusi. Pengguna dapat melihat daftar acara, sisa kuota, dan mendaftar. Aplikasi yang sama dijalankan di beberapa server anggota kelompok dengan basis data bersama, sehingga terlihat server mana yang sedang melayani."
           data-tools="PHP, MySQL, XAMPP, HTML/CSS/JS">
-          <div class="porto-media"><img src="assets/img/portfolio-3.svg" alt="Ilustrasi awan, kalender acara, dan bar kuota pendaftaran" width="800" height="500" loading="lazy"></div>
+          <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-3.svg" alt="Ilustrasi awan, kalender acara, dan bar kuota pendaftaran" width="800" height="500" loading="lazy"></div>
           <div class="porto-body">
             <span class="tag" data-cat="web">Web &amp; Cloud</span>
             <h3>Aplikasi RSVP Kelompok (Komputasi Awan)</h3>
@@ -301,7 +297,7 @@
         <article class="porto-card glass reveal" data-category="ml"
           data-detail="Model regresi untuk memperkirakan harga rumah berdasarkan luas tanah, luas bangunan, jumlah kamar, dan lokasi. Dilakukan eksplorasi data, penanganan outlier, feature engineering, lalu perbandingan Linear Regression dan Random Forest menggunakan metrik MAE dan R²."
           data-tools="Python, Pandas, scikit-learn, Seaborn">
-          <div class="porto-media"><img src="assets/img/portfolio-4.svg" alt="Ilustrasi scatter plot dengan garis regresi dan ikon rumah" width="800" height="500" loading="lazy"></div>
+          <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-4.svg" alt="Ilustrasi scatter plot dengan garis regresi dan ikon rumah" width="800" height="500" loading="lazy"></div>
           <div class="porto-body">
             <span class="tag" data-cat="ml">Machine Learning</span>
             <h3>Prediksi Harga Rumah</h3>
@@ -313,7 +309,7 @@
         <article class="porto-card glass reveal" data-category="dataviz"
           data-detail="Infografis interaktif berbasis web yang merangkum hasil survei kebiasaan belajar mahasiswa: jam belajar, perangkat yang dipakai, dan sumber belajar favorit. Dibuat dengan grafik donat dan batang yang bisa di-hover untuk melihat angka detail."
           data-tools="JavaScript, SVG, Looker Studio, Google Sheets">
-          <div class="porto-media"><img src="assets/img/portfolio-5.svg" alt="Ilustrasi infografis dengan grafik donat dan grafik batang horizontal" width="800" height="500" loading="lazy"></div>
+          <div class="porto-media"><img src="<?= ASET_URL ?>/img/portfolio-5.svg" alt="Ilustrasi infografis dengan grafik donat dan grafik batang horizontal" width="800" height="500" loading="lazy"></div>
           <div class="porto-body">
             <span class="tag" data-cat="dataviz">Visualisasi Data</span>
             <h3>Infografis Kebiasaan Belajar Mahasiswa</h3>
@@ -334,7 +330,7 @@
       <div class="rsvp-wrap glass reveal">
         <?php include __DIR__ . '/app/partials/ringkasan.php'; ?>
         <div class="rsvp-cta">
-          <a class="btn btn-primary" href="app/">Buka Aplikasi RSVP</a>
+          <a class="btn btn-primary" href="<?= APP_URL ?>">Buka Aplikasi RSVP</a>
         </div>
       </div>
     </section>
@@ -425,6 +421,6 @@
     </div>
   </div>
 
-  <script src="assets/js/main.js" defer></script>
+  <script src="<?= ASET_URL ?>/js/main.js" defer></script>
 </body>
 </html>

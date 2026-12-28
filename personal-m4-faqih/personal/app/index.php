@@ -21,6 +21,7 @@ $errDaftar   = $formDaftar['errors'];
 $oldAcara    = $formAcara['old'];
 $errAcara    = $formAcara['errors'];
 $csrf        = csrf_token();
+session_write_close();   // simpan sebelum halaman dikirim, lihat redirect() di lib/helpers.php
 
 $dbError     = null;
 $acaraList   = [];
@@ -112,7 +113,7 @@ $acaraTerpilihForm = (string) ($oldDaftar['acara_id'] ?? ($pilihan['id'] ?? ''))
 function url_halaman(int $page, string $q): string
 {
     $params = array_filter(['q' => $q, 'page' => $page > 1 ? $page : null], fn($v) => $v !== null && $v !== '');
-    return 'index.php' . ($params ? '?' . http_build_query($params) : '') . '#acara';
+    return url_server('index.php' . ($params ? '?' . http_build_query($params) : '') . '#acara');
 }
 
 function field_error(array $errors, string $key): string
@@ -130,12 +131,12 @@ function field_error(array $errors, string $key): string
   <title>RSVP Acara Kelompok — <?= e(MEMBER_NAMA) ?></title>
   <link rel="stylesheet" href="assets/app.css">
 </head>
-<body>
+<body data-kuota-url="<?= e(url_server('api/kuota.php')) ?>">
 <?php include __DIR__ . '/partials/served_by.php'; ?>
 
 <header class="app-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.php">
+    <a class="brand" href="<?= e(url_server('index.php')) ?>">
       <span class="brand-mark" aria-hidden="true">✓</span>
       <span>RSVP<small>Acara Kelompok</small></span>
     </a>
@@ -154,7 +155,7 @@ function field_error(array $errors, string $key): string
   <section class="hero">
     <h1>Pendaftaran Acara</h1>
     <p>Pilih acara, cek sisa kuota, lalu daftar. Setiap pendaftaran dicatat bersama
-      <code>route_id</code> server yang menerimanya — saat ini <strong><?= e(MEMBER_ROUTE) ?></strong>.</p>
+      <code>route_id</code> server yang menerimanya — saat ini <strong><?= e(SERVER_ROUTE) ?></strong>.</p>
   </section>
 
   <?php foreach ($flash as $f): ?>
@@ -176,10 +177,11 @@ function field_error(array $errors, string $key): string
     </div>
 
     <form class="search" method="get" action="index.php#acara" role="search">
+      <?php if (DI_BALIK_LB): ?><input type="hidden" name="server" value="<?= e(SERVER_ROUTE) ?>"><?php endif; ?>
       <label class="sr-only" for="q">Cari acara</label>
       <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Cari judul, lokasi, atau deskripsi…" maxlength="100">
       <button type="submit">Cari</button>
-      <?php if ($q !== ''): ?><a class="btn-ghost" href="index.php#acara">Reset</a><?php endif; ?>
+      <?php if ($q !== ''): ?><a class="btn-ghost" href="<?= e(url_server('index.php#acara')) ?>">Reset</a><?php endif; ?>
     </form>
 
     <p class="result-info">
@@ -217,9 +219,9 @@ function field_error(array $errors, string $key): string
           <p class="quota-text" data-sisa>Sisa <strong><?= $sisa ?></strong> dari <?= $kuota ?> kursi</p>
         </div>
         <?php if (!$selesai): ?>
-          <a class="btn<?= $sisa === 0 ? ' is-disabled' : '' ?>" data-daftar-link href="index.php?acara=<?= (int) $a['id'] ?>#daftar"><?= $sisa === 0 ? 'Lihat detail' : 'Daftar sekarang' ?></a>
+          <a class="btn<?= $sisa === 0 ? ' is-disabled' : '' ?>" data-daftar-link href="<?= e(url_server('index.php?acara=' . (int) $a['id'] . '#daftar')) ?>"><?= $sisa === 0 ? 'Lihat detail' : 'Daftar sekarang' ?></a>
         <?php else: ?>
-          <a class="btn btn-ghost" href="index.php?acara=<?= (int) $a['id'] ?>#pendaftar">Lihat peserta</a>
+          <a class="btn btn-ghost" href="<?= e(url_server('index.php?acara=' . (int) $a['id'] . '#pendaftar')) ?>">Lihat peserta</a>
         <?php endif; ?>
       </article>
       <?php endforeach; ?>
@@ -263,7 +265,7 @@ function field_error(array $errors, string $key): string
       <?php if (!$opsiAcara): ?>
         <p class="empty">Belum ada acara yang membuka pendaftaran. Buat acara baru di bawah.</p>
       <?php else: ?>
-      <form id="form-daftar" method="post" action="daftar.php" novalidate data-validate>
+      <form id="form-daftar" method="post" action="<?= e(url_server('daftar.php')) ?>" novalidate data-validate>
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
 
         <div class="field">
@@ -313,7 +315,7 @@ function field_error(array $errors, string $key): string
     <section id="pendaftar" class="panel" aria-labelledby="judul-pendaftar">
       <h2 id="judul-pendaftar">Pendaftar Terbaru<?= $pilihan ? ' — ' . e($pilihan['judul']) : '' ?></h2>
       <?php if ($pilihan): ?>
-        <p class="hint"><a href="index.php#pendaftar">Tampilkan pendaftar semua acara</a></p>
+        <p class="hint"><a href="<?= e(url_server('index.php#pendaftar')) ?>">Tampilkan pendaftar semua acara</a></p>
       <?php endif; ?>
 
       <?php if (!$pendaftar): ?>
@@ -341,7 +343,7 @@ function field_error(array $errors, string $key): string
       <h3 class="sub">Pendaftaran per server</h3>
       <ul class="route-stats">
         <?php foreach ($statRoute as $s): ?>
-          <li class="<?= $s['route_id'] === MEMBER_ROUTE ? 'is-me' : '' ?>" title="<?= e($s['nama']) ?>">
+          <li class="<?= $s['route_id'] === SERVER_ROUTE ? 'is-me' : '' ?>" title="<?= e($s['nama']) ?>">
             <span><?= e($s['route_id']) ?></span><strong><?= (int) $s['jumlah'] ?></strong>
           </li>
         <?php endforeach; ?>
@@ -353,7 +355,7 @@ function field_error(array $errors, string $key): string
   <section id="tambah-acara" class="panel" aria-labelledby="judul-tambah">
     <details <?= $errAcara || $oldAcara ? 'open' : '' ?>>
       <summary><h2 id="judul-tambah">Buat Acara Baru</h2></summary>
-      <form id="form-acara" method="post" action="tambah_acara.php" novalidate data-validate>
+      <form id="form-acara" method="post" action="<?= e(url_server('tambah_acara.php')) ?>" novalidate data-validate>
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
         <div class="form-grid">
           <div class="field">
@@ -391,7 +393,7 @@ function field_error(array $errors, string $key): string
 
 <footer class="app-footer">
   <div class="wrap">
-    <p>Aplikasi bersama RSVP · Kelompok Komputasi Awan dan Terdistribusi · Dilayani server <?= e(MEMBER_ROUTE) ?></p>
+    <p>Aplikasi bersama RSVP · Kelompok Komputasi Awan dan Terdistribusi · Dilayani server <?= e(SERVER_ROUTE) ?> (<?= e(SERVER_IP) ?>)</p>
   </div>
 </footer>
 
