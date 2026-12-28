@@ -51,7 +51,7 @@
           <li><a href="#portofolio"><span class="nav-num">05</span>Portofolio</a></li>
           <li><a href="#rsvp"><span class="nav-num">06</span>Acara (RSVP)</a></li>
           <li><a href="#kontak"><span class="nav-num">07</span>Kontak</a></li>
-          <li><a class="nav-app" href="app/"><span class="nav-num" aria-hidden="true">&#8599;</span>Aplikasi RSVP</a></li>
+          <li><a class="nav-app" href="<?= APP_URL ?>"><span class="nav-num" aria-hidden="true">&#8599;</span>Aplikasi RSVP</a></li>
         </ul>
       </nav>
       <button class="theme-toggle" type="button" aria-pressed="false">
@@ -235,7 +235,7 @@
         <div class="rsvp-box reveal">
           <p class="rsvp-intro">Berikut acara kelompok kami yang sedang membuka pendaftaran. Data kuota diambil langsung dari aplikasi RSVP kelompok.</p>
           <?php include __DIR__ . '/app/partials/ringkasan.php'; ?>
-          <a class="btn btn-primary rsvp-cta" href="app/">Buka Aplikasi RSVP</a>
+          <a class="btn btn-primary rsvp-cta" href="<?= APP_URL ?>">Buka Aplikasi RSVP</a>
         </div>
       </section>
 

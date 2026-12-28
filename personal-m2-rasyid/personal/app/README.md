@@ -8,8 +8,8 @@ setiap data yang tersimpan mencatat `route_id` server yang menerimanya.
 
 | Route | Nama | NIM | Peran |
 |---|---|---|---|
-| `m0` | Hasnat Ferdiananda | 103012430038 | Ketua (koordinasi repo) |
-| `m1` | Daffandri Faiz Zhafransyah | 103012400056 | Anggota |
+| `m0` | Daffandri Faiz Zhafransyah | 103012400056 | Ketua (koordinasi repo) |
+| `m1` | Hasnat Ferdiananda | 103012430038 | Anggota |
 | `m2` | Rasyid Ridlo | 103012400042 | Anggota |
 | `m3` | Gathfan Fadhilah Ananda Syukur | 103012400298 | Anggota |
 | `m4` | Faqih Hanif Abdul Rahman | 103012400405 | Anggota |
@@ -74,11 +74,15 @@ Setiap virtual host web menyetel dua variabel. Tanpa keduanya (XAMPP), aplikasi 
 
 ```apache
 SetEnv SERVER_ROUTE m1
-SetEnv SERVER_IP 10.10.1.2
+SetEnv SERVER_IP 10.184.0.3
 ```
 
 - **Banner** menampilkan route dan IP server yang melayani, terpisah dari nama pemilik laman.
 - **`route_id`** pada data tersimpan adalah server yang menerima request, bukan pemilik laman.
+- **Pendaftaran tetap di satu server.** Tautan dan form aplikasi memakai `url_server()`, yang menambahkan
+  `?server=m0`. Load balancer membacanya (`stickysession=server`), sehingga data dicatat oleh server yang
+  menampilkan form. Tautan baru di aplikasi juga harus memakai `url_server()`, dan tautan dari personal page
+  ke aplikasi memakai `<?= APP_URL ?>`.
 - **Session** disimpan di tabel `sesi`, sehingga form yang ditampilkan satu server bisa diproses server lain.
   Jika tabel itu belum ada, aplikasi kembali memakai file session bawaan PHP (hanya cocok untuk satu server).
 - **Aset personal page** selalu ditulis dengan `<?= ASET_URL ?>/…`, bukan `assets/…`, supaya CSS dan gambar

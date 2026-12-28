@@ -14,7 +14,7 @@ function redirect(string $url): void
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_write_close();
     }
-    header('Location: ' . $url, true, 303);
+    header('Location: ' . url_server($url), true, 303);
     exit;
 }
 

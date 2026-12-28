@@ -1,16 +1,14 @@
 # Panduan Tugas 1 — Personal Page + Aplikasi Bersama RSVP
 
-Kelompok: Hasnat (m0, ketua), Daffandri (m1), Rasyid (m2), Gathfan (m3), Faqih (m4).
-Penetapan ketua = m0 (Hasnat) mengikuti urutan nama; ubah jika kelompok memutuskan lain
-(cukup ganti `identity.php` dan tabel `anggota` di `sql/schema.sql`).
+Kelompok: Daffandri (m0, ketua), Hasnat (m1), Rasyid (m2), Gathfan (m3), Faqih (m4).
 
 ## Isi folder ini
 
 | Folder | Isi | Untuk siapa |
 |---|---|---|
 | `rsvp-app/` | Kode aplikasi bersama → **di-push ke repo GitHub kelompok** | Semua (via Git) |
-| `personal-m0-hasnat/personal/` | Personal page Hasnat (tema terminal gelap) | Hasnat |
-| `personal-m1-daffandri/personal/` | Personal page Daffandri (tema bersih profesional, isi dari CV) | Daffandri |
+| `personal-m0-daffandri/personal/` | Personal page Daffandri (tema bersih profesional, isi dari CV) | Daffandri |
+| `personal-m1-hasnat/personal/` | Personal page Hasnat | Hasnat |
 | `personal-m2-rasyid/personal/` | Personal page Rasyid (tema neo-brutalist) | Rasyid |
 | `personal-m3-gathfan/personal/` | Personal page Gathfan (tema glassmorphism) | Gathfan |
 | `personal-m4-faqih/personal/` | Personal page Faqih (tema sidebar hangat) | Faqih |
@@ -39,8 +37,8 @@ Undang keempat anggota (Settings → Collaborators) dan aktifkan proteksi `main`
 
 | Route | Anggota | Branch | File |
 |---|---|---|---|
-| m0 | Hasnat | `feat/skema-koneksi` | `sql/schema.sql`, `sql/create_user.sql`, `lib/db.php`, `lib/bootstrap.php`, `README.md` |
-| m1 | Daffandri | `feat/partials-tampilan` | `partials/served_by.php`, `partials/ringkasan.php`, `assets/app.css` |
+| m0 | Daffandri | `feat/partials-tampilan` | `partials/served_by.php`, `partials/ringkasan.php`, `assets/app.css` |
+| m1 | Hasnat | `feat/skema-koneksi` | `sql/schema.sql`, `sql/create_user.sql`, `lib/db.php`, `lib/bootstrap.php`, `README.md` |
 | m2 | Rasyid | `feat/form-pendaftaran` | `daftar.php` (transaksi kuota), bagian form di `index.php` |
 | m3 | Gathfan | `feat/daftar-acara-paginasi` | `index.php` (daftar acara, pencarian, paginasi, pendaftar terbaru) |
 | m4 | Faqih | `feat/validasi-ajax` | `assets/app.js`, `api/kuota.php`, `tambah_acara.php`, `lib/helpers.php` |
