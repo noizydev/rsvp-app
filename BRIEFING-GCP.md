@@ -151,7 +151,7 @@ Hasil uji setelah perbaikan, lewat load balancer dengan konfigurasi Apache dari 
 | Dijalankan seperti di XAMPP, tanpa load balancer | Tetap berjalan |
 
 Yang masih perlu dikerjakan:
-- **Teks contoh `GANTI`** masih ada di laman m1 (3 baris), m2 (27), m3 (12), dan m4 (10). Laman ini akan terbuka untuk umum, jadi tiap pemilik perlu mengisinya.
+- **Teks contoh `GANTI`** masih ada di laman m2 (27), m3 (12), dan m4 (10). Laman ini akan terbuka untuk umum, jadi tiap pemilik perlu mengisinya.
 - **Gambar baru** di personal page harus ditulis `<?= ASET_URL ?>/img/foto.jpg`, bukan `assets/img/foto.jpg`.
 - **`app/` ada di enam tempat.** Setelah mengubah `rsvp-app/`, salin ke kelima folder anggota:
 

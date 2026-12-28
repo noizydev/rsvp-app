@@ -10,7 +10,7 @@ Penetapan ketua = m0 (Hasnat) mengikuti urutan nama; ubah jika kelompok memutusk
 |---|---|---|
 | `rsvp-app/` | Kode aplikasi bersama → **di-push ke repo GitHub kelompok** | Semua (via Git) |
 | `personal-m0-hasnat/personal/` | Personal page Hasnat (tema terminal gelap) | Hasnat |
-| `personal-m1-daffandri/personal/` | Personal page Daffandri (tema neo-brutalist bento, isi dari CV) | Daffandri |
+| `personal-m1-daffandri/personal/` | Personal page Daffandri (tema bersih profesional, isi dari CV) | Daffandri |
 | `personal-m2-rasyid/personal/` | Personal page Rasyid (tema neo-brutalist) | Rasyid |
 | `personal-m3-gathfan/personal/` | Personal page Gathfan (tema glassmorphism) | Gathfan |
 | `personal-m4-faqih/personal/` | Personal page Faqih (tema sidebar hangat) | Faqih |
