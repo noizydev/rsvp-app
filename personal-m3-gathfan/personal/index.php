@@ -47,7 +47,7 @@
           <li><a href="#portofolio">Portofolio</a></li>
           <li><a href="#rsvp">Acara</a></li>
           <li><a href="#kontak">Kontak</a></li>
-          <li><a class="nav-cta" href="app/">Aplikasi RSVP</a></li>
+          <li><a class="nav-cta" href="<?= APP_URL ?>">Aplikasi RSVP</a></li>
         </ul>
       </nav>
 
@@ -330,7 +330,7 @@
       <div class="rsvp-wrap glass reveal">
         <?php include __DIR__ . '/app/partials/ringkasan.php'; ?>
         <div class="rsvp-cta">
-          <a class="btn btn-primary" href="app/">Buka Aplikasi RSVP</a>
+          <a class="btn btn-primary" href="<?= APP_URL ?>">Buka Aplikasi RSVP</a>
         </div>
       </div>
     </section>

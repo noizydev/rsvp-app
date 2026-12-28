@@ -53,7 +53,7 @@
                 <li><a href="#portofolio">Portofolio</a></li>
                 <li><a href="#rsvp">Acara</a></li>
                 <li><a href="#kontak">Kontak</a></li>
-                <li><a class="nav-app" href="app/">Aplikasi RSVP</a></li>
+                <li><a class="nav-app" href="<?= APP_URL ?>">Aplikasi RSVP</a></li>
             </ul>
         </nav>
     </div>
@@ -360,7 +360,7 @@
             </div>
 
             <div class="rsvp-cta reveal">
-                <a class="btn btn-primary btn-big" href="app/">Buka Aplikasi RSVP</a>
+                <a class="btn btn-primary btn-big" href="<?= APP_URL ?>">Buka Aplikasi RSVP</a>
             </div>
         </div>
     </section>

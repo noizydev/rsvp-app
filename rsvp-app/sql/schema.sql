@@ -67,8 +67,8 @@ CREATE TABLE sesi (
 -- Tanggal acara dihitung dari hari impor, supaya tidak kedaluwarsa saat demo.
 -- ---------------------------------------------------------------------
 INSERT INTO anggota (route_id, nim, nama) VALUES
-  ('m0', '103012430038', 'Hasnat Ferdiananda'),
-  ('m1', '103012400056', 'Daffandri Faiz Zhafransyah'),
+  ('m0', '103012400056', 'Daffandri Faiz Zhafransyah'),
+  ('m1', '103012430038', 'Hasnat Ferdiananda'),
   ('m2', '103012400042', 'Rasyid Ridlo'),
   ('m3', '103012400298', 'Gathfan Fadhilah Ananda Syukur'),
   ('m4', '103012400405', 'Faqih Hanif Abdul Rahman');

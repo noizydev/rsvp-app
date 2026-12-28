@@ -37,7 +37,7 @@ try {
 <?php if ($rsvpItems === null): ?>
   <p class="rsvp-error">Ringkasan acara belum dapat dimuat (database belum terhubung). Periksa config/db.php.</p>
 <?php elseif (!$rsvpItems): ?>
-  <p class="rsvp-empty">Belum ada acara mendatang. <a href="<?= e($rsvpBase) ?>">Buat acara pertama</a>.</p>
+  <p class="rsvp-empty">Belum ada acara mendatang. <a href="<?= e(url_server($rsvpBase)) ?>">Buat acara pertama</a>.</p>
 <?php else: ?>
   <ul class="rsvp-list">
   <?php foreach ($rsvpItems as $a):
@@ -53,7 +53,7 @@ try {
       <div class="rsvp-lokasi"><?= e($a['lokasi']) ?></div>
       <div class="rsvp-bar" role="progressbar" aria-label="Kuota terisi" aria-valuemin="0" aria-valuemax="<?= $kuota ?>" aria-valuenow="<?= $terisi ?>"><span style="width:<?= persen_terisi($terisi, $kuota) ?>%"></span></div>
       <div class="rsvp-sisa"><?= $sisa === 0 ? 'Kuota penuh' : 'Sisa kuota: ' . $sisa . ' dari ' . $kuota ?></div>
-      <a class="rsvp-link" href="<?= e($rsvpBase) ?>index.php?acara=<?= (int) $a['id'] ?>#daftar"><?= $sisa === 0 ? 'Lihat detail' : 'Daftar' ?></a>
+      <a class="rsvp-link" href="<?= e(url_server($rsvpBase . 'index.php?acara=' . (int) $a['id'] . '#daftar')) ?>"><?= $sisa === 0 ? 'Lihat detail' : 'Daftar' ?></a>
     </li>
   <?php endforeach; ?>
   </ul>
